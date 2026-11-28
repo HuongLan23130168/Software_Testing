@@ -537,7 +537,7 @@ test("Mega_Content_03", async ({ page }) => {
   await page.waitForTimeout(1500);
 
   const menuTitle = page
-    .getByText("BẾP NÚC", {
+    .getByText("BẾP TỪ", {
       exact: true,
     })
     .first();
