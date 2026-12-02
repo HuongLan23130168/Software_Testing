@@ -2,18 +2,6 @@ import { test, expect, Page, BrowserContext } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
 
-/**
- * ==============================================================================
- * BỘ AUTOMATION TEST CHỨC NĂNG: QUẢN LÝ VÀ TRA CỨU ĐƠN HÀNG (ĐIỆN MÁY XANH)
- * File: tests/Order_Management.spec.ts
- * Sinh viên thực hiện: Nguyễn Võ Quang Minh (MSSV: 23130194)
- * Môn học / Bài tập: Assignment 7 - Triển khai Script Automation cho Chức Năng Cá Nhân
- * Bộ Test Case: 30 Test Cases theo tài liệu DMX_TestCase_TestDesign_TestReport_V0.4.xlsx
- * Website kiểm thử: 100% THUẦN TRỰC TIẾP TRÊN https://www.dienmayxanh.com
- * Tự động ghi hình: Toàn bộ quá trình chạy được lưu video .webm vào thư mục test-results/
- * ==============================================================================
- */
-
 const STORAGE_STATE_PATH = path.join(__dirname, '../auth/dmx_storageState.json');
 const HAS_AUTH = fs.existsSync(STORAGE_STATE_PATH);
 const STORAGE_STATE_B_PATH = path.join(__dirname, '../auth/dmx_storageState_B.json');
@@ -204,7 +192,7 @@ async function pickCalendarDate(page: Page, day: number, month: number, year: nu
 // ==============================================================================
 test.describe('PHẦN 1: TRUY CẬP VÀ PHÂN QUYỀN (ACCESS)', () => {
 
-  test('Order_Access_01: Kiểm tra truy cập [Đơn hàng đã mua] từ menu trái trang cá nhân', async ({ page }) => {
+  test('OrderManagement_Access_01: Kiểm tra truy cập [Đơn hàng đã mua] từ menu trái trang cá nhân', async ({ page }) => {
     test.skip(!HAS_AUTH, '[Access_01] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     // Bước 1: Vào trang cá nhân (Kho voucher hoặc Thông tin của tôi)
@@ -249,7 +237,7 @@ test.describe('PHẦN 1: TRUY CẬP VÀ PHÂN QUYỀN (ACCESS)', () => {
     await page.waitForTimeout(2000);
   });
 
-  test('Order_Access_02: Kiểm tra truy cập danh sách đơn hàng khi chưa đăng nhập', async ({ browser }) => {
+  test('OrderManagement_Access_02: Kiểm tra truy cập danh sách đơn hàng khi chưa đăng nhập', async ({ browser }) => {
     // Pre-condition: phiên sạch, chưa đăng nhập (tương đương cửa sổ ẩn danh)
     const guestContext = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const guestPage = await guestContext.newPage();
@@ -311,7 +299,7 @@ test.describe('PHẦN 1: TRUY CẬP VÀ PHÂN QUYỀN (ACCESS)', () => {
     }
   });
 
-  test('Order_Access_03: Kiểm tra truy cập trực tiếp URL chi tiết đơn hàng khi chưa đăng nhập', async ({ browser }) => {
+  test('OrderManagement_Access_03: Kiểm tra truy cập trực tiếp URL chi tiết đơn hàng khi chưa đăng nhập', async ({ browser }) => {
     // Pre-condition: phiên sạch, chưa đăng nhập (tương đương cửa sổ ẩn danh)
     const guestContext = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const guestPage = await guestContext.newPage();
@@ -362,7 +350,7 @@ test.describe('PHẦN 1: TRUY CẬP VÀ PHÂN QUYỀN (ACCESS)', () => {
     }
   });
 
-  test('Order_Access_04: Kiểm tra tài khoản khác không xem được chi tiết đơn của tài khoản chủ đơn', async ({ browser }) => {
+  test('OrderManagement_Access_04: Kiểm tra tài khoản khác không xem được chi tiết đơn của tài khoản chủ đơn', async ({ browser }) => {
     test.skip(!HAS_AUTH_B, '[Access_04] Bỏ qua: chưa có auth/dmx_storageState_B.json (cần tài khoản B, không phải chủ đơn).');
 
     // Pre-condition: đăng nhập bằng tài khoản B (khác chủ đơn A)
@@ -452,7 +440,7 @@ test.describe('PHẦN 1: TRUY CẬP VÀ PHÂN QUYỀN (ACCESS)', () => {
 // ==============================================================================
 test.describe('PHẦN 2: DANH SÁCH ĐƠN HÀNG (LIST)', () => {
 
-  test('Order_List_01: Kiểm tra khoảng thời gian mặc định là đúng 1 năm gần nhất tính đến ngày hiện tại', async ({ page }) => {
+  test('OrderManagement_List_01: Kiểm tra khoảng thời gian mặc định là đúng 1 năm gần nhất tính đến ngày hiện tại', async ({ page }) => {
     test.skip(!HAS_AUTH, '[List_01] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     // ---------- Tính ngày kỳ vọng theo ngày hệ thống ----------
@@ -555,7 +543,7 @@ test.describe('PHẦN 2: DANH SÁCH ĐƠN HÀNG (LIST)', () => {
     await popup.getByText('Đóng', { exact: true }).click().catch(() => { });
   });
 
-  test('Order_List_02: Kiểm tra nội dung hiển thị của card đơn hàng', async ({ page }) => {
+  test('OrderManagement_List_02: Kiểm tra nội dung hiển thị của card đơn hàng', async ({ page }) => {
     test.skip(!HAS_AUTH, '[List_02] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     // ---------- Bước 1: mở khoảng thời gian có đơn (từ 2020 đến ngày hiện tại) ----------
@@ -631,7 +619,7 @@ test.describe('PHẦN 2: DANH SÁCH ĐƠN HÀNG (LIST)', () => {
     }
   });
 
-  test('Order_List_03: Kiểm tra dòng "+N sản phẩm khác" theo số sản phẩm của đơn', async ({ page }) => {
+  test('OrderManagement_List_03: Kiểm tra dòng "+N sản phẩm khác" theo số sản phẩm của đơn', async ({ page }) => {
     test.skip(!HAS_AUTH, '[List_03] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     // Mở khoảng thời gian rộng để thấy cả 2 đơn mẫu (2024)
@@ -664,7 +652,7 @@ test.describe('PHẦN 2: DANH SÁCH ĐƠN HÀNG (LIST)', () => {
       .not.toMatch(/\+\s*\d+\s*sản phẩm khác/i);
   });
 
-  test('Order_List_04: Kiểm tra thứ tự sắp xếp danh sách đơn hàng', async ({ page }) => {
+  test('OrderManagement_List_04: Kiểm tra thứ tự sắp xếp danh sách đơn hàng', async ({ page }) => {
     test.skip(!HAS_AUTH, '[List_04] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     // ======================= HÀM HỖ TRỢ =======================
@@ -815,7 +803,7 @@ test.describe('PHẦN 2: DANH SÁCH ĐƠN HÀNG (LIST)', () => {
     expect(orderIdsAgain, 'Sau khi tải lại, thứ tự đơn hàng phải giữ nguyên').toEqual(orderIds);
   });
 
-  test('Order_List_05: Kiểm tra hiển thị khi không có đơn trong khoảng thời gian đang chọn', async ({ page }) => {
+  test('OrderManagement_List_05: Kiểm tra hiển thị khi không có đơn trong khoảng thời gian đang chọn', async ({ page }) => {
     test.skip(!HAS_AUTH, '[List_05] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     const readBody = async () => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
@@ -898,7 +886,7 @@ test.describe('PHẦN 2: DANH SÁCH ĐƠN HÀNG (LIST)', () => {
 // ==============================================================================
 test.describe('PHẦN 3: LỌC THEO TRẠNG THÁI (STATUS)', () => {
 
-  test('Order_Status_01: Kiểm tra tab [Đã giao] hiển thị các đơn "Thành Công"', async ({ page }) => {
+  test('OrderManagement_Status_01: Kiểm tra tab [Đã giao] hiển thị các đơn "Thành Công"', async ({ page }) => {
     test.skip(!HAS_AUTH, '[Status_01] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     const readBody = async () => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
@@ -984,7 +972,7 @@ test.describe('PHẦN 3: LỌC THEO TRẠNG THÁI (STATUS)', () => {
     ).toEqual(allSuccess.map((c) => c.id).sort());
   });
 
-  test('Order_Status_02: Kiểm tra các tab không có đơn: [Đang tiếp nhận], [Đang giao], [Đã huỷ]', async ({ page }) => {
+  test('OrderManagement_Status_02: Kiểm tra các tab không có đơn: [Đang tiếp nhận], [Đang giao], [Đã huỷ]', async ({ page }) => {
     test.skip(!HAS_AUTH, '[Status_02] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     const readBody = async () => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
@@ -1081,7 +1069,7 @@ test.describe('PHẦN 3: LỌC THEO TRẠNG THÁI (STATUS)', () => {
     }
   });
 
-  test('Order_Status_03: Kiểm tra hiển thị đơn ở các trạng thái Đang tiếp nhận, Đang giao, Đã huỷ và chuyển trạng thái đơn', async ({ page }) => {
+  test('OrderManagement_Status_03: Kiểm tra hiển thị đơn ở các trạng thái Đang tiếp nhận, Đang giao, Đã huỷ và chuyển trạng thái đơn', async ({ page }) => {
     test.skip(!HAS_AUTH, '[Status_03] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     const readBody = async () => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
@@ -1171,7 +1159,7 @@ test.describe('PHẦN 3: LỌC THEO TRẠNG THÁI (STATUS)', () => {
     );
   });
 
-  test('Order_Status_04: Kiểm tra đổi tab trạng thái vẫn giữ khoảng thời gian đã chọn', async ({ page }) => {
+  test('OrderManagement_Status_04: Kiểm tra đổi tab trạng thái vẫn giữ khoảng thời gian đã chọn', async ({ page }) => {
     test.skip(!HAS_AUTH, '[Status_04] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     const pad = (n: number) => String(n).padStart(2, '0');
@@ -1306,7 +1294,7 @@ test.describe('PHẦN 3: LỌC THEO TRẠNG THÁI (STATUS)', () => {
 // ==============================================================================
 test.describe('PHẦN 4: LỌC THEO KHOẢNG THỜI GIAN (DATE RANGE)', () => {
 
-  test('Order_DateRange_01: Kiểm tra ngày trong popup khớp với khoảng thời gian hiển thị ở tiêu đề', async ({ page }) => {
+  test('OrderManagement_DateRange_01: Kiểm tra ngày trong popup khớp với khoảng thời gian hiển thị ở tiêu đề', async ({ page }) => {
     test.skip(!HAS_AUTH, '[DateRange_01] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     const pad = (n: number) => String(n).padStart(2, '0');
@@ -1395,7 +1383,7 @@ test.describe('PHẦN 4: LỌC THEO KHOẢNG THỜI GIAN (DATE RANGE)', () => {
     expect(problems, `Phát hiện lệch ngày:\n${problems.join('\n')}`).toEqual([]);
   });
 
-  test('Order_DateRange_02: Kiểm tra áp dụng khoảng thời gian bắt đầu trong quá khứ', async ({ page }) => {
+  test('OrderManagement_DateRange_02: Kiểm tra áp dụng khoảng thời gian bắt đầu trong quá khứ', async ({ page }) => {
     test.skip(!HAS_AUTH, '[DateRange_02] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     const pad = (n: number) => String(n).padStart(2, '0');
@@ -1467,7 +1455,7 @@ test.describe('PHẦN 4: LỌC THEO KHOẢNG THỜI GIAN (DATE RANGE)', () => {
     expect(ids, `Danh sách phải có đơn ${ORDER_ID_2} (17/02/2024)`).toContain(ORDER_ID_2);
   });
 
-  test('Order_DateRange_03: Kiểm tra biên: khoảng chỉ gồm đúng ngày đặt đơn (Từ = Đến = 04/09/2024)', async ({ page }) => {
+  test('OrderManagement_DateRange_03: Kiểm tra biên: khoảng chỉ gồm đúng ngày đặt đơn (Từ = Đến = 04/09/2024)', async ({ page }) => {
     test.skip(!HAS_AUTH, '[DateRange_03] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     const readBody = async () => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
@@ -1559,7 +1547,7 @@ test.describe('PHẦN 4: LỌC THEO KHOẢNG THỜI GIAN (DATE RANGE)', () => {
     expect(ids, `Không được hiện đơn ${ORDER_ID_2} (17/02/2024) ngoài khoảng`).not.toContain(ORDER_ID_2);
   });
 
-  test('Order_DateRange_04: Kiểm tra biên: khoảng thời gian liền trước và liền sau ngày đặt đơn', async ({ page }) => {
+  test('OrderManagement_DateRange_04: Kiểm tra biên: khoảng thời gian liền trước và liền sau ngày đặt đơn', async ({ page }) => {
     test.skip(!HAS_AUTH, '[DateRange_04] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     type D = { d: number; m: number; y: number };
@@ -1650,7 +1638,7 @@ test.describe('PHẦN 4: LỌC THEO KHOẢNG THỜI GIAN (DATE RANGE)', () => {
     expect(around, `Đối chứng: khoảng 03/09 - 05/09/2024 phải hiện đơn ${ORDER_ID_1}`).toContain(ORDER_ID_1);
   });
 
-  test('Order_DateRange_05: Kiểm tra không cho chọn Đến sau thời điểm hiện tại', async ({ page }) => {
+  test('OrderManagement_DateRange_05: Kiểm tra không cho chọn Đến sau thời điểm hiện tại', async ({ page }) => {
     test.skip(!HAS_AUTH, '[DateRange_05] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     const pad = (n: number) => String(n).padStart(2, '0');
@@ -1766,7 +1754,7 @@ test.describe('PHẦN 4: LỌC THEO KHOẢNG THỜI GIAN (DATE RANGE)', () => {
     await attachText('DateRange_05_khoang_truoc_sau', `Trước: ${rangeBefore}\nSau: ${rangeNow ? rangeNow.slice(1, 3).join(' - ') : '(không đọc được)'}`);
   });
 
-  test('Order_DateRange_06: Kiểm tra Từ lớn hơn Đến', async ({ page }) => {
+  test('OrderManagement_DateRange_06: Kiểm tra Từ lớn hơn Đến', async ({ page }) => {
     test.skip(!HAS_AUTH, '[DateRange_06] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     const readBody = async () => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
@@ -1865,7 +1853,7 @@ test.describe('PHẦN 4: LỌC THEO KHOẢNG THỜI GIAN (DATE RANGE)', () => {
     }
   });
 
-  test('Order_DateRange_07: Kiểm tra nhập tay giá trị không hợp lệ vào ô Từ/Đến', async ({ page }) => {
+  test('OrderManagement_DateRange_07: Kiểm tra nhập tay giá trị không hợp lệ vào ô Từ/Đến', async ({ page }) => {
     test.skip(!HAS_AUTH, '[DateRange_07] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
  
     type Loc = ReturnType<Page['locator']>;
@@ -2055,7 +2043,7 @@ test.describe('PHẦN 4: LỌC THEO KHOẢNG THỜI GIAN (DATE RANGE)', () => {
 // ==============================================================================
 test.describe('PHẦN 5: CHI TIẾT ĐƠN HÀNG (DETAIL)', () => {
 
-  test('Order_Detail_01: Kiểm tra mở chi tiết đơn từ danh sách', async ({ page }) => {
+  test('OrderManagement_Detail_01: Kiểm tra mở chi tiết đơn từ danh sách', async ({ page }) => {
     test.skip(!HAS_AUTH, '[Detail_01] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     const readBodyOf = async (p: Page) => (await p.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
@@ -2134,7 +2122,7 @@ test.describe('PHẦN 5: CHI TIẾT ĐƠN HÀNG (DETAIL)', () => {
       expect(body.length, 'Trang chi tiết không được trắng').toBeGreaterThan(200);
       expect(body, 'Trang chi tiết không được hiện thông báo lỗi').not.toMatch(systemError);
 
-      // Ghi chú trải nghiệm: mở cùng tab hay tab mới (Order_Invoice_01 cũng cần xác nhận tương tự)
+      // Ghi chú trải nghiệm: mở cùng tab hay tab mới (OrderManagement_Invoice_01 cũng cần xác nhận tương tự)
       note('ux-note', newTab
         ? 'Chi tiết đơn mở trong tab mới.'
         : 'Chi tiết đơn mở cùng tab (dùng nút Back để quay về danh sách).');
@@ -2143,7 +2131,7 @@ test.describe('PHẦN 5: CHI TIẾT ĐƠN HÀNG (DETAIL)', () => {
     }
   });
 
-  test('Order_Detail_02: Kiểm tra khối thông tin đơn hàng và hình thức thanh toán', async ({ page }) => {
+  test('OrderManagement_Detail_02: Kiểm tra khối thông tin đơn hàng và hình thức thanh toán', async ({ page }) => {
     test.skip(!HAS_AUTH, '[Detail_02] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     const readBody = async () => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
@@ -2229,7 +2217,7 @@ test.describe('PHẦN 5: CHI TIẾT ĐƠN HÀNG (DETAIL)', () => {
     note('manual-only', '[KHÔNG THỂ THỰC THI THẬT] Các hình thức thanh toán khác (chuyển khoản, thẻ, trả góp) chưa có đơn để kiểm tra, chỉ kiểm tra được "Thanh toán tiền mặt khi nhận hàng".');
   });
 
-  test('Order_Detail_03: Kiểm tra danh sách sản phẩm trong đơn', async ({ page }) => {
+  test('OrderManagement_Detail_03: Kiểm tra danh sách sản phẩm trong đơn', async ({ page }) => {
     test.skip(!HAS_AUTH, '[Detail_03] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     const readBody = async () => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
@@ -2346,7 +2334,7 @@ test.describe('PHẦN 5: CHI TIẾT ĐƠN HÀNG (DETAIL)', () => {
     ).toBe(qtyMatches.length);
   });
 
-  test('Order_Detail_04: Kiểm tra tính toán tiền trong khối [Chi tiết thanh toán]', async ({ page }) => {
+  test('OrderManagement_Detail_04: Kiểm tra tính toán tiền trong khối [Chi tiết thanh toán]', async ({ page }) => {
     test.skip(!HAS_AUTH, '[Detail_04] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     const readBody = async () => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
@@ -2460,7 +2448,7 @@ test.describe('PHẦN 5: CHI TIẾT ĐƠN HÀNG (DETAIL)', () => {
     }
   });
 
-  test('Order_Detail_05: Kiểm tra mục [Cần thanh toán] của đơn đã giao thành công', async ({ page }) => {
+  test('OrderManagement_Detail_05: Kiểm tra mục [Cần thanh toán] của đơn đã giao thành công', async ({ page }) => {
     test.skip(!HAS_AUTH, '[Detail_05] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
 
     const readBody = async () => (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
@@ -2573,7 +2561,7 @@ test.describe('PHẦN 5: CHI TIẾT ĐƠN HÀNG (DETAIL)', () => {
 // ==============================================================================
 test.describe('PHẦN 6: XEM HÓA ĐƠN ĐIỆN TỬ (INVOICE)', () => {
 
-  test('Order_Invoice_01: Kiểm tra click [Xem hóa đơn] ở chi tiết đơn', async ({ page, context }) => {
+  test('OrderManagement_Invoice_01: Kiểm tra click [Xem hóa đơn] ở chi tiết đơn', async ({ page, context }) => {
     test.skip(!HAS_AUTH, '[Invoice_01] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
     test.setTimeout(120000);                         // trang hóa đơn thuộc hệ thống khác, có thể tải chậm
 
@@ -2676,7 +2664,7 @@ test.describe('PHẦN 6: XEM HÓA ĐƠN ĐIỆN TỬ (INVOICE)', () => {
     }
   });
 
-  test('Order_Invoice_02: Kiểm tra bảng kết quả hóa đơn', async ({ page, context }) => {
+  test('OrderManagement_Invoice_02: Kiểm tra bảng kết quả hóa đơn', async ({ page, context }) => {
     test.skip(!HAS_AUTH, '[Invoice_02] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
     test.setTimeout(120000);                         // trang hóa đơn thuộc hệ thống khác, có thể tải chậm
 
@@ -2685,7 +2673,7 @@ test.describe('PHẦN 6: XEM HÓA ĐƠN ĐIỆN TỬ (INVOICE)', () => {
     const INVOICE_HOST = 'hddt.thegioididong.com';
     const placedAtRegex = /Đặt lúc:?\s*\d{1,2}:\d{2}[^\d]{0,25}(\d{2})\/(\d{2})\/(\d{4})/i;
 
-    // ---------- Pre-condition: thực hiện lại Order_Invoice_01 để tới trang "TRA CỨU HÓA ĐƠN ĐIỆN TỬ CỦA BẠN" ----------
+    // ---------- Pre-condition: thực hiện lại OrderManagement_Invoice_01 để tới trang "TRA CỨU HÓA ĐƠN ĐIỆN TỬ CỦA BẠN" ----------
     await page.goto(`${ORDER_DETAIL_URL_PREFIX}${ORDER_ID_1}${ORDER_DETAIL_SUFFIX}`, {
       waitUntil: 'domcontentloaded',
       timeout: 45000,
@@ -2801,7 +2789,7 @@ test.describe('PHẦN 6: XEM HÓA ĐƠN ĐIỆN TỬ (INVOICE)', () => {
     }
   });
 
-  test('Order_Invoice_03: Kiểm tra click [XEM] để xem hóa đơn', async ({ page, context }) => {
+  test('OrderManagement_Invoice_03: Kiểm tra click [XEM] để xem hóa đơn', async ({ page, context }) => {
     test.skip(!HAS_AUTH, '[Invoice_03] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
     test.setTimeout(150000);
 
@@ -2809,7 +2797,7 @@ test.describe('PHẦN 6: XEM HÓA ĐƠN ĐIỆN TỬ (INVOICE)', () => {
     const INVOICE_HOST = 'hddt.thegioididong.com';
     const placedAtRegex = /Đặt lúc:?\s*\d{1,2}:\d{2}[^\d]{0,25}(\d{2})\/(\d{2})\/(\d{4})/i;
 
-    // ---------- Pre-condition: thực hiện lại Order_Invoice_01 ----------
+    // ---------- Pre-condition: thực hiện lại OrderManagement_Invoice_01 ----------
     await page.goto(`${ORDER_DETAIL_URL_PREFIX}${ORDER_ID_1}${ORDER_DETAIL_SUFFIX}`, {
       waitUntil: 'domcontentloaded',
       timeout: 45000,
@@ -2925,7 +2913,7 @@ test.describe('PHẦN 6: XEM HÓA ĐƠN ĐIỆN TỬ (INVOICE)', () => {
     }
   });
 
-  test('Order_Invoice_04: Kiểm tra [Tải HĐ chuyển đổi]', async ({ page, context }) => {
+  test('OrderManagement_Invoice_04: Kiểm tra [Tải HĐ chuyển đổi]', async ({ page, context }) => {
     test.skip(!HAS_AUTH, '[Invoice_04] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
     test.setTimeout(150000);
 
@@ -2933,7 +2921,7 @@ test.describe('PHẦN 6: XEM HÓA ĐƠN ĐIỆN TỬ (INVOICE)', () => {
     const INVOICE_HOST = 'hddt.thegioididong.com';
     const placedAtRegex = /Đặt lúc:?\s*\d{1,2}:\d{2}[^\d]{0,25}(\d{2})\/(\d{2})\/(\d{4})/i;
 
-    // ---------- Pre-condition: thực hiện lại Order_Invoice_01 ----------
+    // ---------- Pre-condition: thực hiện lại OrderManagement_Invoice_01 ----------
     await page.goto(`${ORDER_DETAIL_URL_PREFIX}${ORDER_ID_1}${ORDER_DETAIL_SUFFIX}`, {
       waitUntil: 'domcontentloaded',
       timeout: 45000,
@@ -3068,7 +3056,7 @@ test.describe('PHẦN 6: XEM HÓA ĐƠN ĐIỆN TỬ (INVOICE)', () => {
     }
   });
 
-  test('Order_Invoice_05: Kiểm tra tra cứu với mã sai', async ({ page, context }) => {
+  test('OrderManagement_Invoice_05: Kiểm tra tra cứu với mã sai', async ({ page, context }) => {
     test.skip(!HAS_AUTH, '[Invoice_05] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
     test.setTimeout(150000);
 
@@ -3081,7 +3069,7 @@ test.describe('PHẦN 6: XEM HÓA ĐƠN ĐIỆN TỬ (INVOICE)', () => {
     const serverError = /Server Error|Stack Trace|Exception|Runtime Error|HTTP Error 500|Object reference/i;
     const placedAtRegex = /Đặt lúc:?\s*\d{1,2}:\d{2}[^\d]{0,25}(\d{2})\/(\d{2})\/(\d{4})/i;
 
-    // ---------- Pre-condition: thực hiện lại Order_Invoice_01 ----------
+    // ---------- Pre-condition: thực hiện lại OrderManagement_Invoice_01 ----------
     await page.goto(`${ORDER_DETAIL_URL_PREFIX}${ORDER_ID_1}${ORDER_DETAIL_SUFFIX}`, {
       waitUntil: 'domcontentloaded',
       timeout: 45000,

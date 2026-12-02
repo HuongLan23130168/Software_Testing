@@ -2,18 +2,6 @@ import { test, expect, Page, Browser } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
 
-/**
- * ==============================================================================
- * BỘ AUTOMATION TEST CHỨC NĂNG: VOUCHER & MÃ GIẢM GIÁ (ĐIỆN MÁY XANH)
- * File: tests/23130194_NguyenVoQuangMinh_ASM7.spec.ts
- * Sinh viên thực hiện: Nguyễn Võ Quang Minh (MSSV: 23130194)
- * Môn học / Bài tập: Assignment 7 - Triển khai Script Automation cho Chức Năng Cá Nhân
- * Bộ Test Case: 27 Test Cases theo tài liệu DMX_TestCase_TestDesign_TestReport_V0.4.xlsx
- * Website kiểm thử: 100% THUẦN TRỰC TIẾP TRÊN https://www.dienmayxanh.com
- * Tự động ghi hình: Toàn bộ quá trình chạy được lưu video .webm vào thư mục test-results/
- * ==============================================================================
- */
-
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Khớp cả "300,000đ" lẫn "300.000đ", bỏ qua khác biệt khoảng trắng / hoa thường
@@ -3131,9 +3119,23 @@ test.describe('PHẦN 4: ÁP DỤNG VOUCHER VÀO ĐƠN HÀNG (APPLY)', () => {
   });
  
 
-  test('Voucher_Apply_03: Kiểm tra áp dụng voucher sai ngành hàng / không đủ điều kiện', async ({ page }) => {
+test('Voucher_Apply_03: Kiểm tra áp dụng voucher sai ngành hàng / không đủ điều kiện', async ({ page }) => {
     test.skip(!HAS_AUTH, '[Apply_03] Bỏ qua: không tìm thấy auth/dmx_storageState.json');
- 
+
+    // ---------- Hằng số riêng của test ----------
+    const WRONG_CODE = 'SAINGANHHANG123';
+    const BUY_NOW_CART_URL = 'https://www.dienmayxanh.com/gio-hang-mua-ngay';
+    const HEADING_UNAVAIL = /^\s*Voucher không khả dụng\s*$/i;
+    // Lý do web ghi dưới voucher không dùng được, ví dụ:
+    // "Loại phiếu quà tặng này không được áp dụng thanh toán cho ngành hàng của sản phẩm ..."
+    const REASON_RE = /không được áp dụng|không đủ điều kiện|chưa đủ điều kiện|không áp dụng/i;
+    // Thông báo của ô rỗng: KHÔNG phải thông báo "mã sai"
+    const EMPTY_CODE_RE = /vui lòng nhập mã/i;
+    // Thông báo "mã sai / không tồn tại"
+    const WRONG_CODE_RE =
+      /không hợp lệ|không tồn tại|không đúng|không tìm thấy|không thể|không đủ|không áp dụng|không được áp dụng|sai|thất bại|hết hạn/i;
+
+    // ---------- Hàm tiện ích ----------
     const note = (type: string, description: string) => {
       console.warn(`[Apply_03] ⚠ ${type.toUpperCase()}: ${description}`);
       test.info().annotations.push({ type, description });
@@ -3142,122 +3144,315 @@ test.describe('PHẦN 4: ÁP DỤNG VOUCHER VÀO ĐƠN HÀNG (APPLY)', () => {
       test.info().attach(name, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
     const attachText = async (name: string, text: string) =>
       test.info().attach(name, { body: text, contentType: 'text/plain' });
- 
-    const ERROR_HINT = /không hợp lệ|không tồn tại|không đúng|không tìm thấy|không thể|không đủ|không áp dụng|sai|thất bại|hết hạn/i;
-    const HEADING_UNAVAIL = /^\s*Voucher không khả dụng\s*$/i;
- 
+
+    const confirmBtn = () => page.getByText(/^\s*Xác nhận\s*$/).last();
+
+    // true = nút Xác nhận đang bị khóa | false = đang bấm được | null = không thấy nút
+    const isConfirmDisabled = async (): Promise<boolean | null> => {
+      const c = confirmBtn();
+      if (!(await c.isVisible().catch(() => false))) return null;
+      return c
+        .evaluate((el) => {
+          const b = (el.closest('button, [role="button"]') ?? el) as HTMLElement;
+          const cls = `${b.getAttribute('class') || ''} ${el.getAttribute('class') || ''}`;
+          return (
+            (b as HTMLButtonElement).disabled ||
+            b.getAttribute('aria-disabled') === 'true' ||
+            getComputedStyle(b).pointerEvents === 'none' ||
+            /disable/i.test(cls)
+          );
+        })
+        .catch(() => null);
+    };
+
+    // Đảm bảo panel "Sử dụng mã giảm giá" đang mở; trả về các khối voucher (đã đánh dấu data-pw-voucher)
+    const ensurePanel = async (): Promise<VcBlock[]> => {
+      if (await page.getByText(HEADING_UNAVAIL).first().isVisible().catch(() => false)) {
+        return vcDetectBlocks(page);
+      }
+      const e = await vcGetEntry(page);
+      return e ? vcOpenPanel(page, e) : [];
+    };
+
+    // Đọc Tổng thanh toán sau khi đóng panel (panel đóng KHÔNG bấm Xác nhận)
+    const readTotalAfterClose = async () => {
+      await closeVoucherPanel(page);
+      await page.waitForTimeout(1500);
+      const lines = await textLines(page);
+      return { lines, total: vcReadTotal(lines) };
+    };
+
+    // Dọn sản phẩm còn sót trong giỏ "mua ngay" và giỏ thường (cố gắng hết sức, không làm fail test)
+    const removeLeftoverItems = async () => {
+      for (const url of [BUY_NOW_CART_URL, CART_URL]) {
+        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await page.waitForTimeout(1500);
+
+        for (let i = 0; i < 5; i++) {
+          if (await page.getByText(CART_EMPTY_TEXT).first().isVisible().catch(() => false)) break;
+
+          // Cách 1: icon thùng rác có aria-label / title / alt "xóa" hoặc class chứa "trash"
+          let trash: Loc | null = null;
+          const byAttr = page
+            .locator('[aria-label*="xóa" i], [title*="xóa" i], img[alt*="xóa" i], [class*="trash" i]')
+            .locator('visible=true')
+            .first();
+          if (await byAttr.isVisible().catch(() => false)) trash = byAttr;
+
+          // Cách 2: icon nằm bên TRÁI dấu "+" của ô số lượng, cùng hàng (khi số lượng = 1 nút "-" đổi thành thùng rác)
+          if (!trash) {
+            const found = await page.evaluate(() => {
+              document.querySelectorAll('[data-pw-trash]').forEach((e) => e.removeAttribute('data-pw-trash'));
+              const vis = (e: Element) => {
+                const r = e.getBoundingClientRect();
+                return r.width > 0 && r.height > 0;
+              };
+              const plus = Array.from(document.querySelectorAll('body *')).find(
+                (e) => e.children.length === 0 && vis(e) && (e.textContent || '').trim() === '+'
+              );
+              if (!plus) return false;
+              const pr = plus.getBoundingClientRect();
+              const py = pr.top + pr.height / 2;
+              let row: Element | null = plus.parentElement;
+              for (let k = 0; k < 4 && row; k++, row = row.parentElement) {
+                const icons = Array.from(row.querySelectorAll('img, svg, i, button, a')).filter((e) => {
+                  const r = e.getBoundingClientRect();
+                  return vis(e) && r.right <= pr.left && Math.abs(r.top + r.height / 2 - py) < 14;
+                });
+                if (icons.length > 0) {
+                  icons.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+                  icons[0].setAttribute('data-pw-trash', '1');
+                  return true;
+                }
+              }
+              return false;
+            });
+            if (found) trash = page.locator('[data-pw-trash="1"]').first();
+          }
+
+          if (!trash) break;
+          await trash.click({ force: true }).catch(() => { });
+          await page.waitForTimeout(600);
+
+          const ok = page
+            .locator('.popup, .modal, [class*="popup"], [class*="modal"]')
+            .locator('button, a')
+            .filter({ hasText: /^(Xóa|Đồng ý|Xác nhận|Có)$/i })
+            .first();
+          if (await ok.isVisible({ timeout: 2500 }).catch(() => false)) await ok.click({ force: true }).catch(() => { });
+          await page.waitForTimeout(1000);
+        }
+
+        const empty = await page.getByText(CART_EMPTY_TEXT).first().isVisible().catch(() => false);
+        console.log(`[Apply_03] Dọn giỏ ${url}: ${empty ? 'giỏ đã trống' : 'VẪN CÒN sản phẩm'}`);
+        if (!empty) {
+          note('cleanup', `Không xóa được hết sản phẩm ở ${url} (cần xóa tay trước khi chạy Apply_04).`);
+        }
+      }
+    };
+
+    // Ghi lại request không phải GET (để biết web gọi API nào khi bấm "Áp dụng")
+    let phase = 'khởi tạo';
+    const nonGetRequests: string[] = [];
+    page.on('request', (r) => {
+      if (r.method() !== 'GET' && !/recaptcha|google|gstatic|analytics|gtm|facebook/i.test(r.url())) {
+        nonGetRequests.push(`[${phase}] ${r.method()} ${r.url()}`);
+      }
+    });
+
     const productUrls = await getProductUrls(page);
     expect(productUrls.length, 'Không tự tìm được sản phẩm: điền URL vào PRODUCT_URL_OVERRIDE').toBeGreaterThan(0);
- 
+
     try {
-      // ---------- Bước 1: Đưa tivi vào giỏ, ghi lại tổng thanh toán ----------
+      // ---------- Bước 1: Đưa tivi vào giỏ, ghi lại Tổng thanh toán ----------
+      phase = 'thêm sản phẩm';
       const setup = await addProductAndFindEntry(page, productUrls);
       expect(setup, 'Không tìm thấy mục mã giảm giá ở cả 2 luồng (MUA NGAY / Thêm vào giỏ)').not.toBeNull();
       console.log(`[Apply_03] Dùng luồng: ${setup!.strategy}`);
- 
-      const linesBefore = await textLines(page);
-      const totalBefore = vcReadTotal(linesBefore);
+
+      const totalBefore = vcReadTotal(await textLines(page));
       console.log(`[Apply_03] Tổng thanh toán trước: ${totalBefore}`);
       expect(totalBefore, 'Không đọc được "Tổng thanh toán" trong giỏ hàng').not.toBeNull();
- 
-      // ---------- Bước 2: Mở panel, tìm voucher không khả dụng ----------
+
+      // ---------- Bước 2: Mở panel, phân loại voucher ----------
+      phase = 'mở panel';
       const entry = (await vcGetEntry(page)) ?? setup!.entry;
       let blocks = await vcOpenPanel(page, entry);
+      expect(page.url(), 'Mở danh sách mã không được chuyển sang trang Kho voucher / trang cá nhân').not.toMatch(/vi-voucher|ca-nhan/i);
       await shot('Apply_03_panel');
+
       const panelLines = await textLines(page);
       await attachText('Apply_03_panel_text', panelLines.join('\n'));
       await attachText('Apply_03_cac_khoi_voucher', JSON.stringify(blocks, null, 2));
-      expect(page.url(), 'Mở danh sách mã không được chuyển sang trang khác').not.toMatch(/vi-voucher|ca-nhan/i);
- 
+
       console.log(`[Apply_03] Phát hiện ${blocks.length} voucher:`);
       blocks.forEach((b) => console.log(`   #${b.idx} ${b.disabled ? '[KHÔNG KHẢ DỤNG] ' : '[khả dụng] '}${b.text.slice(0, 140)}`));
- 
+
       const unavailable = blocks.filter((b) => b.disabled);
+      const available = blocks.filter((b) => !b.disabled);
       expect(
         unavailable.length,
         'Pre-condition: panel phải có ít nhất 1 voucher ở mục "Voucher không khả dụng" (xem ảnh Apply_03_panel)'
       ).toBeGreaterThan(0);
       const targetText = unavailable[0].text;
-      console.log(`[Apply_03] Voucher sẽ thử áp dụng: "${targetText.slice(0, 140)}"`);
- 
+      console.log(`[Apply_03] Voucher không khả dụng sẽ thử áp dụng: "${targetText.slice(0, 140)}"`);
+
       // ---------- Kiểm tra 1: giao diện phân loại + lý do ----------
       const hasHeading = await page.getByText(HEADING_UNAVAIL).first().isVisible().catch(() => false);
       expect.soft(hasHeading, 'Panel phải có tiêu đề "Voucher không khả dụng" để tách riêng voucher không dùng được').toBe(true);
- 
-      const reasonShown = panelLines.some((l) => /không được áp dụng|không đủ điều kiện|chưa đủ điều kiện|không áp dụng/i.test(l));
-      if (!reasonShown) {
-        note('ux-note', 'Voucher không khả dụng không hiển thị dòng lý do vì sao không dùng được.');
+
+      const reasonLines = panelLines.filter((l) => REASON_RE.test(l));
+      console.log(`[Apply_03] Dòng lý do (${reasonLines.length}/${unavailable.length} voucher): ${reasonLines.join(' || ') || '(không có)'}`);
+      expect.soft(
+        reasonLines.length,
+        'Voucher không khả dụng phải kèm dòng lý do (ví dụ "không được áp dụng ... cho ngành hàng của sản phẩm ...")'
+      ).toBeGreaterThan(0);
+      if (reasonLines.length > 0 && reasonLines.length < unavailable.length) {
+        note('ux-note', `Chỉ ${reasonLines.length}/${unavailable.length} voucher không khả dụng có dòng lý do.`);
       }
- 
+
+      const confirmBaseline = await isConfirmDisabled();
+      console.log(`[Apply_03] Nút "Xác nhận" khi chưa chọn gì bị khóa: ${confirmBaseline}`);
+
       // ---------- Kiểm tra 2: nhập mã sai vào ô "Nhập Mã giảm/Phiếu mua hàng" ----------
       const codeInput = page.locator('input[placeholder*="Nhập Mã giảm" i], input[placeholder*="Phiếu mua hàng" i]').first();
       if (await codeInput.isVisible().catch(() => false)) {
-        const before = await textLines(page);
-        await codeInput.fill('SAINGANHHANG123');
-        await page.getByText(/^\s*Áp dụng\s*$/).first().click({ timeout: 3000 }).catch(() => { });
- 
-        // Thông báo lỗi có thể chỉ hiện vài giây: kiểm tra mỗi 0,5 giây
-        let errLine: string | undefined;
-        for (let i = 0; i < 6 && !errLine; i++) {
-          await page.waitForTimeout(500);
-          errLine = (await textLines(page)).filter((l) => !before.includes(l)).find((l) => ERROR_HINT.test(l));
+        phase = 'nhập mã sai';
+        const linesBeforeCode = await textLines(page);
+
+        // Gõ từng ký tự (fill() có thể không kích hoạt sự kiện của framework -> ô bị coi là rỗng)
+        await codeInput.click();
+        await codeInput.fill('');
+        await codeInput.pressSequentially(WRONG_CODE, { delay: 60 });
+        const typed = await codeInput.inputValue().catch(() => '');
+        console.log(`[Apply_03] Giá trị ô nhập sau khi gõ: "${typed}"`);
+        if (typed !== WRONG_CODE) {
+          note('test-issue', `Ô nhập không giữ được giá trị sau khi gõ (hiện: "${typed}", mong đợi: "${WRONG_CODE}").`);
         }
-        await shot('Apply_03_nhap_ma_sai');
-        console.log(`[Apply_03] Thông báo khi nhập mã sai: ${errLine ?? '(không có)'}`);
-        expect.soft(errLine, 'Nhập mã không tồn tại / sai ngành phải có thông báo lỗi cho người dùng').toBeTruthy();
+        const captchaVisible = await page.locator('iframe[src*="recaptcha"]').first().isVisible().catch(() => false);
+        await shot('Apply_03_da_go_ma_sai');
+
+        phase = 'bấm Áp dụng';
+        await page.getByText(/^\s*Áp dụng\s*$/).first().click({ timeout: 3000 }).catch(() => { });
+
+        // Thông báo lỗi có thể chỉ hiện vài giây: kiểm tra mỗi 0,5 giây
+        let newLines: string[] = [];
+        for (let i = 0; i < 8; i++) {
+          await page.waitForTimeout(500);
+          newLines = (await textLines(page)).filter((l) => !linesBeforeCode.includes(l));
+          if (newLines.some((l) => WRONG_CODE_RE.test(l) || EMPTY_CODE_RE.test(l))) break;
+        }
+        await shot('Apply_03_sau_bam_ap_dung');
+
+        const wrongCodeMsg = newLines.find((l) => WRONG_CODE_RE.test(l) && !EMPTY_CODE_RE.test(l));
+        const emptyMsg = newLines.find((l) => EMPTY_CODE_RE.test(l));
+        const valueAfter = await codeInput.inputValue().catch(() => '(mất)');
+        console.log(`[Apply_03] Dòng mới xuất hiện sau khi bấm Áp dụng: ${JSON.stringify(newLines)}`);
+        console.log(`[Apply_03] reCAPTCHA đang hiện: ${captchaVisible} | giá trị ô nhập sau khi bấm: "${valueAfter}"`);
+
+        if (wrongCodeMsg) {
+          console.log(`[Apply_03] Thông báo mã sai: "${wrongCodeMsg}"`);
+        } else if (captchaVisible) {
+          // Web đòi reCAPTCHA: Playwright không tick được nên không kiểm tra tự động được thông báo mã sai
+          note(
+            'ux-note',
+            `Panel có reCAPTCHA nên không tự động kiểm tra được thông báo mã sai (cần test tay). ` +
+            `Web chỉ hiện: ${emptyMsg ? `"${emptyMsg}"` : '(không có dòng mới)'}`
+          );
+          if (emptyMsg && typed === WRONG_CODE) {
+            note('known-issue', `Ô đã có mã "${WRONG_CODE}" nhưng web báo "${emptyMsg}" (thông báo gây hiểu nhầm, có thể do chưa tick reCAPTCHA).`);
+          }
+        } else {
+          expect.soft(
+            wrongCodeMsg,
+            `Nhập mã không tồn tại / sai ngành phải có thông báo lỗi cho người dùng (dòng mới: ${JSON.stringify(newLines)})`
+          ).toBeTruthy();
+        }
+
         await codeInput.fill('').catch(() => { });
       } else {
         note('ux-note', 'Không thấy ô nhập mã trong panel nên bỏ qua kiểm tra nhập mã sai.');
       }
- 
-      // Panel có thể đã đóng sau khi nhập mã: mở lại nếu cần
-      if (!(await page.getByText(HEADING_UNAVAIL).first().isVisible().catch(() => false))) {
-        const e2 = await vcGetEntry(page);
-        if (e2) await vcOpenPanel(page, e2);
-      }
- 
-      // ---------- Kiểm tra 3: cố chọn voucher không khả dụng rồi Xác nhận ----------
-      blocks = await vcDetectBlocks(page);
+
+      // ---------- Kiểm tra 3: cố chọn voucher không khả dụng ----------
+      phase = 'chọn voucher không khả dụng';
+      blocks = await ensurePanel();
+      expect(blocks.length, 'Panel mã giảm giá không mở lại được sau bước nhập mã').toBeGreaterThan(0);
       const target = blocks.find((b) => b.disabled && b.text === targetText) ?? blocks.find((b) => b.disabled);
       expect(target, 'Không tìm lại được voucher không khả dụng trong panel').toBeTruthy();
- 
+
       await vcSelectBlock(page, target!.idx, 'plus');
+      const confirmAfterPlus = await isConfirmDisabled();
       await shot('Apply_03_sau_bam_plus');
       await vcSelectBlock(page, target!.idx, 'card');
+      const confirmAfterCard = await isConfirmDisabled();
       await shot('Apply_03_sau_bam_card');
- 
-      const confirm = page.getByText(/^\s*Xác nhận\s*$/).last();
-      const confirmDisabled = await confirm
-        .evaluate((el) => {
-          const b = (el.closest('button, [role="button"]') ?? el) as HTMLButtonElement;
-          return b.disabled || b.getAttribute('aria-disabled') === 'true' || getComputedStyle(b).pointerEvents === 'none';
-        })
-        .catch(() => false);
-      console.log(`[Apply_03] Nút "Xác nhận" đang bị vô hiệu hóa: ${confirmDisabled}`);
-      if (await confirm.isVisible().catch(() => false)) {
-        await confirm.click({ timeout: 2000 }).catch(() => { });
+      console.log(`[Apply_03] "Xác nhận" bị khóa: ban đầu=${confirmBaseline} | sau bấm (+)=${confirmAfterPlus} | sau bấm card=${confirmAfterCard}`);
+
+      expect.soft(
+        confirmAfterPlus,
+        'Chọn voucher KHÔNG khả dụng bằng (+) thì nút "Xác nhận" phải vẫn bị vô hiệu hóa'
+      ).toBe(true);
+      expect.soft(
+        confirmAfterCard,
+        'Chọn voucher KHÔNG khả dụng bằng cách bấm card thì nút "Xác nhận" phải vẫn bị vô hiệu hóa'
+      ).toBe(true);
+
+      // Nếu web lại cho bấm Xác nhận (lỗi) thì bấm thử để xem tiền có bị giảm không
+      if (confirmAfterPlus === false || confirmAfterCard === false) {
+        note('known-issue', 'Nút "Xác nhận" sáng lên khi chọn voucher không khả dụng.');
+        await confirmBtn().click({ timeout: 2000 }).catch(() => { });
+        await page.waitForTimeout(2500);
       }
-      await page.waitForTimeout(2500);
-      await closeVoucherPanel(page);
-      await page.waitForTimeout(1500);
- 
-      // ---------- Kiểm tra 4 (cứng): tổng thanh toán KHÔNG được giảm ----------
-      const linesAfter = await textLines(page);
-      const totalAfter = vcReadTotal(linesAfter);
+
+      // ---------- Kiểm tra 4 (cứng): Tổng thanh toán KHÔNG được giảm ----------
+      phase = 'kiểm tra tổng tiền';
+      const afterTry = await readTotalAfterClose();
       await shot('Apply_03_gio_hang_sau');
-      await attachText('Apply_03_trang_sau', linesAfter.join('\n'));
-      console.log(`[Apply_03] Tổng thanh toán: trước=${totalBefore} | sau=${totalAfter}`);
- 
-      expect(totalAfter, 'Không đọc được "Tổng thanh toán" sau khi thử áp voucher').not.toBeNull();
+      await attachText('Apply_03_trang_sau', afterTry.lines.join('\n'));
+      console.log(`[Apply_03] Tổng thanh toán: trước=${totalBefore} | sau=${afterTry.total}`);
+
+      expect(afterTry.total, 'Không đọc được "Tổng thanh toán" sau khi thử áp voucher').not.toBeNull();
       expect(
-        totalAfter,
-        `Voucher không khả dụng (sai ngành / không đủ điều kiện) KHÔNG được làm giảm tiền: trước=${totalBefore}, sau=${totalAfter}`
+        afterTry.total,
+        `Voucher không khả dụng (sai ngành / không đủ điều kiện) KHÔNG được làm giảm tiền: trước=${totalBefore}, sau=${afterTry.total}`
       ).toBe(totalBefore);
+
+      // ---------- Đối chứng: chọn voucher KHẢ DỤNG thì "Xác nhận" phải sáng lên ----------
+      // Mục đích: chứng minh việc "Xác nhận bị khóa" ở trên là do voucher không khả dụng,
+      // chứ không phải nút luôn bị khóa. Chỉ chọn, KHÔNG bấm Xác nhận -> giỏ hàng không đổi.
+      if (available.length > 0) {
+        phase = 'đối chứng voucher khả dụng';
+        blocks = await ensurePanel();
+        const ok = blocks.find((b) => !b.disabled);
+        if (ok) {
+          await vcSelectBlock(page, ok.idx, 'plus');
+          const confirmControl = await isConfirmDisabled();
+          await shot('Apply_03_doi_chung_voucher_kha_dung');
+          console.log(`[Apply_03] Đối chứng: chọn voucher khả dụng -> "Xác nhận" bị khóa = ${confirmControl}`);
+          expect.soft(
+            confirmControl,
+            'Đối chứng: chọn voucher KHẢ DỤNG thì nút "Xác nhận" phải sáng lên. Nếu vẫn bị khóa thì việc kiểm tra "Xác nhận bị khóa" ở trên không đáng tin'
+          ).toBe(false);
+
+          const afterControl = await readTotalAfterClose(); // đóng panel, KHÔNG bấm Xác nhận
+          console.log(`[Apply_03] Tổng thanh toán sau đối chứng (chưa Xác nhận): ${afterControl.total}`);
+          expect.soft(
+            afterControl.total,
+            'Chỉ chọn voucher mà chưa bấm Xác nhận rồi đóng panel thì Tổng thanh toán không được đổi'
+          ).toBe(totalBefore);
+        }
+      } else {
+        note('ux-note', 'Không có voucher khả dụng trong panel nên bỏ qua bước đối chứng.');
+      }
     } finally {
+      await attachText('Apply_03_request_khong_phai_GET', nonGetRequests.join('\n') || '(không có)').catch(() => { });
       await clearCarts(page);
+      await removeLeftoverItems().catch((e) => console.warn('[Apply_03] Không dọn được giỏ hàng:', String(e).split('\n')[0]));
     }
     await page.waitForTimeout(1000);
   });
+
  
 
   test('Voucher_Apply_04: Kiểm tra bỏ voucher đã áp dụng trong giỏ hàng', async ({ page }) => {

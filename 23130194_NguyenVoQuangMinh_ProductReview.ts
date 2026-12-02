@@ -5,18 +5,6 @@ import * as path from "path";
 // BẬT CHẾ ĐỘ SUBMIT THẬT MẶC ĐỊNH CHO MỌI LẦN CHẠY
 process.env.REAL_SUBMIT = '1';
 
-/**
- * ==============================================================================
- * BỘ AUTOMATION TEST CHỨC NĂNG: ĐÁNH GIÁ SẢN PHẨM (REVIEW) (ĐIỆN MÁY XANH)
- * File: tests/Review.spec.ts
- * Sinh viên thực hiện: Nguyễn Võ Quang Minh (MSSV: 23130194)
- * Môn học / Bài tập: Assignment 7 - Triển khai Script Automation cho Chức Năng Cá Nhân
- * Bộ Test Case: 30 Test Cases theo tài liệu DMX_TestCase_TestDesign_TestReport_V0.4.xlsx
- * Website kiểm thử: 100% THUẦN TRỰC TIẾP TRÊN https://www.dienmayxanh.com
- * Tự động ghi hình: Toàn bộ quá trình chạy được lưu video .webm vào thư mục test-results/
- * ==============================================================================
- */
-
 const STORAGE_STATE_PATH = path.join(
   __dirname,
   "../auth/dmx_storageState.json",
@@ -282,7 +270,7 @@ async function prepareLikeContext(
 test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test("Review_View_01: Kiểm tra khối tổng quan đánh giá của sản phẩm", async ({
+  test("ProductReview_View_01: Kiểm tra khối tổng quan đánh giá của sản phẩm", async ({
     page,
   }) => {
     test.setTimeout(120000); // tránh bị cắt ngang khi có nhiều soft-assert
@@ -347,7 +335,7 @@ test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)"
     // Lấy toàn bộ chữ hiển thị trong thẻ để đối chiếu (không phụ thuộc cấu trúc DOM)
     const cardText = ((await block.innerText()) || "").replace(/\u00a0/g, " ");
     const observed: Record<string, unknown> = {};
-    await attachText("Review_View_01_card_text", cardText);
+    await attachText("ProductReview_View_01_card_text", cardText);
 
     // ------------------------------------------------------------------
     // Expected 2: kiểm tra từng thành phần
@@ -386,7 +374,7 @@ test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)"
         )
         .toBeGreaterThanOrEqual(6);
       await attachText(
-        "Review_View_01_card_html",
+        "ProductReview_View_01_card_html",
         (await block.evaluate((el) => el.outerHTML)).slice(0, 6000),
       );
     });
@@ -441,7 +429,7 @@ test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)"
         }
       }
       observed.distribution = dist;
-      // (Tổng % = 100 và khớp danh sách đánh giá được kiểm tra ở Review_View_02.)
+      // (Tổng % = 100 và khớp danh sách đánh giá được kiểm tra ở ProductReview_View_02.)
     });
 
     await test.step("Expected 2.6: Nút [Viết đánh giá]", async () => {
@@ -459,14 +447,14 @@ test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)"
     // Đính kèm bằng chứng vào báo cáo
     // ------------------------------------------------------------------
     await attachText(
-      "Review_View_01_so_lieu_ghi_nhan",
+      "ProductReview_View_01_so_lieu_ghi_nhan",
       JSON.stringify(observed, null, 2),
     );
-    console.log("[Review_View_01] Số liệu ghi nhận:", JSON.stringify(observed));
-    await shot(page, "Review_View_01_khoi_tong_quan");
+    console.log("[ProductReview_View_01] Số liệu ghi nhận:", JSON.stringify(observed));
+    await shot(page, "ProductReview_View_01_khoi_tong_quan");
   });
 
-  test("Review_View_02: Kiểm tra tính nhất quán của số liệu thống kê đánh giá", async ({
+  test("ProductReview_View_02: Kiểm tra tính nhất quán của số liệu thống kê đánh giá", async ({
     page,
   }) => {
     test.setTimeout(120000);
@@ -516,7 +504,7 @@ test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)"
     });
 
     const cardText = ((await block.innerText()) || "").replace(/\u00a0/g, " ");
-    await attachText("Review_View_02_card_text", cardText);
+    await attachText("ProductReview_View_02_card_text", cardText);
 
     // ------------------------------------------------------------------
     // Step 1 / Expected 1: Ghi lại điểm trung bình, số đánh giá, % từng mức sao
@@ -637,7 +625,7 @@ test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)"
       });
 
       await attachText(
-        "Review_View_02_danh_sach_danh_gia",
+        "ProductReview_View_02_danh_sach_danh_gia",
         JSON.stringify(reviews, null, 2),
       );
       expect
@@ -727,14 +715,14 @@ test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)"
       countInList,
     };
     await attachText(
-      "Review_View_02_thong_ke",
+      "ProductReview_View_02_thong_ke",
       JSON.stringify(summary, null, 2),
     );
-    console.log("[Review_View_02] Số liệu ghi nhận:", JSON.stringify(summary));
-    await shot(page, "Review_View_02_tinh_nhat_quan");
+    console.log("[ProductReview_View_02] Số liệu ghi nhận:", JSON.stringify(summary));
+    await shot(page, "ProductReview_View_02_tinh_nhat_quan");
   });
 
-  test("Review_View_03: Kiểm tra nội dung hiển thị của mỗi đánh giá", async ({
+  test("ProductReview_View_03: Kiểm tra nội dung hiển thị của mỗi đánh giá", async ({
     page,
   }) => {
     test.setTimeout(120000);
@@ -867,7 +855,7 @@ test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)"
       });
 
       await attachText(
-        "Review_View_03_danh_sach_tho",
+        "ProductReview_View_03_danh_sach_tho",
         JSON.stringify(reviews, null, 2),
       );
       expect(
@@ -1015,19 +1003,19 @@ test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)"
     // Đính kèm số liệu ghi nhận + ảnh chụp
     // ------------------------------------------------------------------
     await attachText(
-      "Review_View_03_noi_dung_tung_danh_gia",
+      "ProductReview_View_03_noi_dung_tung_danh_gia",
       JSON.stringify(observed, null, 2),
     );
     console.log(
-      "[Review_View_03] Đã kiểm tra",
+      "[ProductReview_View_03] Đã kiểm tra",
       reviews.length,
       "đánh giá:",
       JSON.stringify(observed),
     );
-    await shot(page, "Review_View_03_chi_tiet_danh_gia");
+    await shot(page, "ProductReview_View_03_chi_tiet_danh_gia");
   });
 
-  test("Review_View_04: Kiểm tra hiển thị đánh giá có nội dung dài", async ({
+  test("ProductReview_View_04: Kiểm tra hiển thị đánh giá có nội dung dài", async ({
     page,
   }) => {
     test.setTimeout(120000);
@@ -1222,10 +1210,10 @@ test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)"
     // ------------------------------------------------------------------
     let m: Metrics = await measure();
     await attachText(
-      "Review_View_04_truoc_khi_xem_them",
+      "ProductReview_View_04_truoc_khi_xem_them",
       JSON.stringify(m, null, 2),
     );
-    await shot(page, "Review_View_04_noi_dung_dai");
+    await shot(page, "ProductReview_View_04_noi_dung_dai");
 
     await test.step("Expected 1: Nội dung hiển thị đầy đủ hoặc có [Xem thêm]", async () => {
       expect
@@ -1248,7 +1236,7 @@ test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)"
         await page.waitForTimeout(600);
         m = await measure();
         await attachText(
-          "Review_View_04_sau_khi_xem_them",
+          "ProductReview_View_04_sau_khi_xem_them",
           JSON.stringify(m, null, 2),
         );
         expect
@@ -1323,17 +1311,17 @@ test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)"
     // Đính kèm số liệu ghi nhận + ảnh chụp
     // ------------------------------------------------------------------
     await attachText(
-      "Review_View_04_so_lieu_ghi_nhan",
+      "ProductReview_View_04_so_lieu_ghi_nhan",
       JSON.stringify(m, null, 2),
     );
     console.log(
-      "[Review_View_04] Số liệu ghi nhận:",
+      "[ProductReview_View_04] Số liệu ghi nhận:",
       JSON.stringify({ ...m, text: m.text.slice(0, 80) + "..." }),
     );
-    await shot(page, "Review_View_04_sau_kiem_tra");
+    await shot(page, "ProductReview_View_04_sau_kiem_tra");
   });
 
-  test("Review_View_05: Kiểm tra sản phẩm chưa có đánh giá nào", async ({
+  test("ProductReview_View_05: Kiểm tra sản phẩm chưa có đánh giá nào", async ({
     page,
   }) => {
     test.setTimeout(120000);
@@ -1429,12 +1417,12 @@ test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)"
     const hasSection = start >= 0;
 
     await attachText(
-      "Review_View_05_cac_dong_chua_danh_gia",
+      "ProductReview_View_05_cac_dong_chua_danh_gia",
       lines.filter((l) => /đánh giá/i.test(l)).join("\n") ||
         "(không có dòng nào)",
     );
     await attachText(
-      "Review_View_05_noi_dung_khu_vuc_danh_gia",
+      "ProductReview_View_05_noi_dung_khu_vuc_danh_gia",
       regionText || "(không tìm thấy khu vực đánh giá)",
     );
 
@@ -1545,7 +1533,7 @@ test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)"
             .toBeVisible({ timeout: 3000 });
         }
       }
-      await shot(page, "Review_View_05_loi_vao_viet_danh_gia");
+      await shot(page, "ProductReview_View_05_loi_vao_viet_danh_gia");
 
       // Bấm vào lối vào -> popup [Đánh giá sản phẩm] phải mở ra
       await entry.click({ timeout: 10000 }).catch(async () => {
@@ -1563,8 +1551,8 @@ test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)"
 
       if (modalOpened) {
         modalText = ((await modal.innerText()) || "").replace(/\u00a0/g, " ");
-        await attachText("Review_View_05_noi_dung_popup", modalText);
-        await shot(page, "Review_View_05_popup_viet_danh_gia");
+        await attachText("ProductReview_View_05_noi_dung_popup", modalText);
+        await shot(page, "ProductReview_View_05_popup_viet_danh_gia");
 
         // Nội dung popup theo thực tế: tên sản phẩm, 5 sao, ô nhận xét, nút [Gửi đánh giá]
         await expect
@@ -1660,11 +1648,11 @@ test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)"
       pageErrors,
     };
     await attachText(
-      "Review_View_05_so_lieu_ghi_nhan",
+      "ProductReview_View_05_so_lieu_ghi_nhan",
       JSON.stringify(summary, null, 2),
     );
-    console.log("[Review_View_05] Số liệu ghi nhận:", JSON.stringify(summary));
-    await shot(page, "Review_View_05_san_pham_chua_co_danh_gia");
+    console.log("[ProductReview_View_05] Số liệu ghi nhận:", JSON.stringify(summary));
+    await shot(page, "ProductReview_View_05_san_pham_chua_co_danh_gia");
   });
 });
 
@@ -1672,7 +1660,7 @@ test.describe("PHẦN 1: KHỐI TỔNG QUAN VÀ HIỂN THỊ ĐÁNH GIÁ (VIEW)"
 // PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE - 4 TEST CASES)
 // ==============================================================================
 test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
-  test("Review_Like_01: Kiểm tra bấm [Hữu ích] khi đã đăng nhập", async ({
+  test("ProductReview_Like_01: Kiểm tra bấm [Hữu ích] khi đã đăng nhập", async ({
     page,
   }) => {
     test.skip(
@@ -1681,9 +1669,6 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
     );
     test.setTimeout(120000);
     const REVIEWER = "Trương Quyết";
-
-    // [Tác động dữ liệu thật] Test này CỐ Ý không bỏ chọn sau khi bấm:
-    // Review_Like_02 sẽ hoàn tác ngay sau đó (theo Excel). Nếu chạy lẻ Like_01, nhớ chạy Like_02 để khôi phục.
 
     // ------------------------------------------------------------------
     // Pre-condition: đã đăng nhập, mở trang sản phẩm, cuộn tới khu vực đánh giá
@@ -1813,11 +1798,11 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
       before = await readCount();
       stateBefore = await readState();
       await attachText(
-        "Review_Like_01_truoc_khi_bam",
+        "ProductReview_Like_01_truoc_khi_bam",
         `Số lượng [Hữu ích]: ${before}\nTrạng thái nút: ${stateBefore.slice(0, 300)}`,
       );
-      await attachText("Review_Like_01_html_nut_truoc", await readHtml());
-      await shot(page, "Review_Like_01_buoc1_truoc_khi_bam");
+      await attachText("ProductReview_Like_01_html_nut_truoc", await readHtml());
+      await shot(page, "ProductReview_Like_01_buoc1_truoc_khi_bam");
       expect(
         Number.isNaN(before),
         "Expected 1: Phải ghi nhận được số lượng [Hữu ích]",
@@ -1869,11 +1854,11 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
 
       stateAfter = await readState();
       await attachText(
-        "Review_Like_01_sau_khi_bam",
+        "ProductReview_Like_01_sau_khi_bam",
         `Trước: ${baseline}\nSau: ${after}\nTrạng thái nút: ${stateAfter.slice(0, 300)}`,
       );
-      await attachText("Review_Like_01_html_nut_sau", await readHtml());
-      await shot(page, "Review_Like_01_buoc2_sau_khi_bam");
+      await attachText("ProductReview_Like_01_html_nut_sau", await readHtml());
+      await shot(page, "ProductReview_Like_01_buoc2_sau_khi_bam");
     });
 
     await test.step("Expected 2a: Số lượng tăng đúng 1", async () => {
@@ -1925,17 +1910,17 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
       stateChanged: stateAfter !== stateBefore,
     };
     await attachText(
-      "Review_Like_01_so_lieu_ghi_nhan",
+      "ProductReview_Like_01_so_lieu_ghi_nhan",
       JSON.stringify(summary, null, 2),
     );
-    console.log("[Review_Like_01] Số liệu ghi nhận:", JSON.stringify(summary));
+    console.log("[ProductReview_Like_01] Số liệu ghi nhận:", JSON.stringify(summary));
     note(
       "data-note",
-      "Đã làm tăng lượt [Hữu ích] thật của đánh giá. Chạy Review_Like_02 để hoàn tác.",
+      "Đã làm tăng lượt [Hữu ích] thật của đánh giá. Chạy ProductReview_Like_02 để hoàn tác.",
     );
   });
 
-  test("Review_Like_02: Kiểm tra bấm [Hữu ích] lần 2 để bỏ chọn", async ({
+  test("ProductReview_Like_02: Kiểm tra bấm [Hữu ích] lần 2 để bỏ chọn", async ({
     page,
   }) => {
     test.skip(
@@ -1969,11 +1954,11 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
     await settle();
     const stateInitial = await readState();
     await attachText(
-      "Review_Like_02_ban_dau",
+      "ProductReview_Like_02_ban_dau",
       `Số lượng [Hữu ích]: ${initial}\nTrạng thái nút: ${stateInitial.slice(0, 300)}`,
     );
-    await attachText("Review_Like_02_html_nut_ban_dau", await readHtml());
-    await shot(page, "Review_Like_02_ban_dau");
+    await attachText("ProductReview_Like_02_html_nut_ban_dau", await readHtml());
+    await shot(page, "ProductReview_Like_02_ban_dau");
     expect(
       Number.isNaN(initial),
       "Phải ghi nhận được số lượng [Hữu ích] ban đầu",
@@ -2008,13 +1993,13 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
       note(
         "defect-note",
         `[Cần xác nhận] Sau khi tải lại trang, đánh giá của "${REVIEWER}" không còn ở trạng thái "đã chọn" ` +
-          `(số lượng hiển thị ${initial}, nút chưa chọn). Có thể web không lưu lượt [Hữu ích] theo tài khoản -> đối chiếu với Review_Like_03.`,
+          `(số lượng hiển thị ${initial}, nút chưa chọn). Có thể web không lưu lượt [Hữu ích] theo tài khoản -> đối chiếu với ProductReview_Like_03.`,
       );
       await attachText(
-        "Review_Like_02_html_nut_sau_khi_chon",
+        "ProductReview_Like_02_html_nut_sau_khi_chon",
         await readHtml(),
       );
-      await shot(page, "Review_Like_02_buoc0_da_chon");
+      await shot(page, "ProductReview_Like_02_buoc0_da_chon");
 
       // Step 1 (theo Excel): click lại [Hữu ích] ở đánh giá đã chọn để bỏ chọn
       await test.step("Step 1: Click lại [Hữu ích] để bỏ chọn", async () => {
@@ -2031,14 +2016,14 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
     }
 
     await attachText(
-      "Review_Like_02_sau_khi_bo_chon",
+      "ProductReview_Like_02_sau_khi_bo_chon",
       `Ban đầu: ${initial}\nSau click đầu: ${afterFirst}\nSau khi bỏ chọn: ${afterUnselect}\nTrạng thái nút: ${stateUnselected.slice(0, 300)}`,
     );
     await attachText(
-      "Review_Like_02_html_nut_sau_khi_bo_chon",
+      "ProductReview_Like_02_html_nut_sau_khi_bo_chon",
       await readHtml(),
     );
-    await shot(page, "Review_Like_02_sau_khi_bo_chon");
+    await shot(page, "ProductReview_Like_02_sau_khi_bo_chon");
 
     // ------------------------------------------------------------------
     // Expected: nút về chưa chọn; số lượng giảm đúng 1 (so với lúc đã chọn)
@@ -2085,13 +2070,13 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
       backToInitialState: stateUnselected === stateInitial,
     };
     await attachText(
-      "Review_Like_02_so_lieu_ghi_nhan",
+      "ProductReview_Like_02_so_lieu_ghi_nhan",
       JSON.stringify(summary, null, 2),
     );
-    console.log("[Review_Like_02] Số liệu ghi nhận:", JSON.stringify(summary));
+    console.log("[ProductReview_Like_02] Số liệu ghi nhận:", JSON.stringify(summary));
   });
 
-  test("Review_Like_03: Kiểm tra trạng thái [Hữu ích] được lưu sau khi tải lại trang/đăng nhập lại", async ({
+  test("ProductReview_Like_03: Kiểm tra trạng thái [Hữu ích] được lưu sau khi tải lại trang/đăng nhập lại", async ({
     page,
     browser,
   }) => {
@@ -2121,10 +2106,10 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
       "Phải ghi nhận được số lượng [Hữu ích] ban đầu",
     ).toBe(false);
     await attachText(
-      "Review_Like_03_ban_dau",
+      "ProductReview_Like_03_ban_dau",
       `Số lượng: ${c0}\nTrạng thái nút: ${stateInitial.slice(0, 300)}`,
     );
-    await attachText("Review_Like_03_html_nut_ban_dau", await ctx1.readHtml());
+    await attachText("ProductReview_Like_03_html_nut_ban_dau", await ctx1.readHtml());
 
     let baseCount = c0; // số lượng khi CHƯA chọn
     let selectedCount = NaN; // số lượng khi ĐÃ chọn
@@ -2164,14 +2149,14 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
         await settle(page);
         stateSelected = await ctx1.readState();
         await attachText(
-          "Review_Like_03_sau_khi_chon",
+          "ProductReview_Like_03_sau_khi_chon",
           `Số lượng: ${selectedCount}\nTrạng thái nút: ${stateSelected.slice(0, 300)}`,
         );
         await attachText(
-          "Review_Like_03_html_nut_da_chon",
+          "ProductReview_Like_03_html_nut_da_chon",
           await ctx1.readHtml(),
         );
-        await shot(page, "Review_Like_03_buoc1a_da_chon");
+        await shot(page, "ProductReview_Like_03_buoc1a_da_chon");
       });
     
       // ------------------------------------------------------------------
@@ -2193,14 +2178,14 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
         await settle(page);
         stateF5 = await ctxF5.readState();
         await attachText(
-          "Review_Like_03_sau_F5",
+          "ProductReview_Like_03_sau_F5",
           `Số lượng: ${countF5}\nTrạng thái nút: ${stateF5.slice(0, 300)}`,
         );
         await attachText(
-          "Review_Like_03_html_nut_sau_F5",
+          "ProductReview_Like_03_html_nut_sau_F5",
           await ctxF5.readHtml(),
         );
-        await shot(page, "Review_Like_03_buoc1b_sau_F5");
+        await shot(page, "ProductReview_Like_03_buoc1b_sau_F5");
       });
 
       await test.step("Expected 1a: Sau F5 số lượng không mất lượt vừa bấm", async () => {
@@ -2239,14 +2224,14 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
           await settle(pageB);
           stateB = await like.readState();
           await attachText(
-            "Review_Like_03_phien_moi",
+            "ProductReview_Like_03_phien_moi",
             `Số lượng: ${countB}\nTrạng thái nút: ${stateB.slice(0, 300)}`,
           );
           await attachText(
-            "Review_Like_03_html_nut_phien_moi",
+            "ProductReview_Like_03_html_nut_phien_moi",
             await like.readHtml(),
           );
-          await test.info().attach("Review_Like_03_buoc2_phien_moi", {
+          await test.info().attach("ProductReview_Like_03_buoc2_phien_moi", {
             body: await pageB.screenshot({ fullPage: true }),
             contentType: "image/png",
           });
@@ -2289,11 +2274,11 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
         persistedInNewSession,
       };
       await attachText(
-        "Review_Like_03_so_lieu_ghi_nhan",
+        "ProductReview_Like_03_so_lieu_ghi_nhan",
         JSON.stringify(summary, null, 2),
       );
       console.log(
-        "[Review_Like_03] Số liệu ghi nhận:",
+        "[ProductReview_Like_03] Số liệu ghi nhận:",
         JSON.stringify(summary),
       );
 
@@ -2336,7 +2321,7 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
     }
   });
 
-  test('Review_Like_04: Kiểm tra bấm [Hữu ích] khi chưa đăng nhập', async ({ browser }) => {
+  test('ProductReview_Like_04: Kiểm tra bấm [Hữu ích] khi chưa đăng nhập', async ({ browser }) => {
     test.setTimeout(150000);
     const REVIEWER = 'Trương Quyết';
     const settle = async (p: Page) => { await p.waitForTimeout(600); };
@@ -2364,8 +2349,8 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
       await settle(guestPage);
       stateInitial = await ctx.readState();
       expect(Number.isNaN(c0), 'Phải ghi nhận được số lượng [Hữu ích] ban đầu').toBe(false);
-      await attachText('Review_Like_04_ban_dau', `Số lượng: ${c0}\nTrạng thái nút: ${stateInitial.slice(0, 300)}`);
-      await shot(guestPage, 'Review_Like_04_buoc0_truoc_khi_bam');
+      await attachText('ProductReview_Like_04_ban_dau', `Số lượng: ${c0}\nTrạng thái nút: ${stateInitial.slice(0, 300)}`);
+      await shot(guestPage, 'ProductReview_Like_04_buoc0_truoc_khi_bam');
 
       // Dấu hiệu của popup yêu cầu đăng nhập: ô nhập số điện thoại hiện thêm
       const visiblePhoneInputs = () =>
@@ -2388,14 +2373,14 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
         if ((await ctx.readCount().catch(() => NaN)) !== c0) { outcome = 'GHI_NHAN_CHO_KHACH'; break; }
       }
       await settle(guestPage);
-      await shot(guestPage, 'Review_Like_04_buoc1_sau_khi_bam');
+      await shot(guestPage, 'ProductReview_Like_04_buoc1_sau_khi_bam');
 
       // Nếu web chuyển sang trang đăng nhập thì không còn gì để đọc trên trang sản phẩm
       const onProductPage = guestPage.url().includes('noi-com-dien-tu-kangaroo');
       afterCount = onProductPage ? await ctx.readCount().catch(() => NaN) : NaN;
       const stateAfter = onProductPage ? await ctx.readState().catch(() => '') : '';
       await attachText(
-        'Review_Like_04_ket_qua',
+        'ProductReview_Like_04_ket_qua',
         `Cách web xử lý: ${outcome}\nSố lượng: ${c0} -> ${afterCount}\nTrạng thái nút đổi: ${stateAfter !== stateInitial}\nURL: ${guestPage.url()}`
       );
 
@@ -2417,7 +2402,7 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
 
       // 3. Xử lý nhất quán
       if (outcome === 'KHONG_PHAN_HOI') {
-        note('ux-note', 'Khách bấm [Hữu ích] không có phản hồi nào (không popup đăng nhập, số lượng không đổi). Xem ảnh Review_Like_04_buoc1_sau_khi_bam để xác nhận.');
+        note('ux-note', 'Khách bấm [Hữu ích] không có phản hồi nào (không popup đăng nhập, số lượng không đổi). Xem ảnh ProductReview_Like_04_buoc1_sau_khi_bam để xác nhận.');
       }
       if (outcome === 'GHI_NHAN_CHO_KHACH') {
         // Web ghi nhận lượt bấm của khách (theo thiết bị): nút phải đổi trạng thái và kết quả phải giữ sau khi tải lại
@@ -2428,7 +2413,7 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
         await settle(guestPage);
         const stateReload = await ctxReload.readState();
         const countReload = await ctxReload.readCount();
-        await attachText('Review_Like_04_sau_F5', `Số lượng: ${countReload}\nGiữ trạng thái đã chọn: ${stateReload === stateAfter}`);
+        await attachText('ProductReview_Like_04_sau_F5', `Số lượng: ${countReload}\nGiữ trạng thái đã chọn: ${stateReload === stateAfter}`);
         expect(countReload, `Sau F5 số lượng phải >= ${c0 + 1}`).toBeGreaterThanOrEqual(c0 + 1);
         expect(stateReload === stateAfter, 'Sau F5 trạng thái đã chọn của khách phải được giữ (xử lý nhất quán)').toBe(true);
       }
@@ -2463,7 +2448,7 @@ test.describe("PHẦN 2: CHỨC NĂNG TƯƠNG TÁC HỮU ÍCH (LIKE)", () => {
 // PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM - 18 TEST CASES)
 // ==============================================================================
 test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
-  test('Review_Form_01: Kiểm tra mở popup [Đánh giá sản phẩm] khi đã đăng nhập', async ({ page }) => {
+  test('ProductReview_Form_01: Kiểm tra mở popup [Đánh giá sản phẩm] khi đã đăng nhập', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.setTimeout(120000);
     const SOFT = { timeout: 3000 };          // mỗi soft-assert chỉ chờ tối đa 3 giây
@@ -2472,8 +2457,8 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     await page.goto(PRODUCT_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await dismissPopups(page);
     const modal = await openReviewModal(page);
-    await shot(page, 'Review_Form_01_buoc1_popup_vua_mo');
-    await attachText('Review_Form_01_html_popup_ban_dau', (await modal.evaluate((el) => el.outerHTML)).slice(0, 20000));
+    await shot(page, 'ProductReview_Form_01_buoc1_popup_vua_mo');
+    await attachText('ProductReview_Form_01_html_popup_ban_dau', (await modal.evaluate((el) => el.outerHTML)).slice(0, 20000));
 
     // Các phần tử của form mở rộng (chỉ hiện sau khi chọn sao)
     const textarea = modal.locator('textarea').first();
@@ -2510,8 +2495,8 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     // ---------- Step 2: chọn sao thứ 3 "Tạm ổn" (chỉ chọn, không gửi) ----------
     await modal.getByText('Tạm ổn', { exact: true }).click();
     await page.waitForTimeout(800);
-    await shot(page, 'Review_Form_01_buoc2_sau_khi_chon_sao');
-    await attachText('Review_Form_01_html_popup_sau_khi_chon_sao', (await modal.evaluate((el) => el.outerHTML)).slice(0, 20000));
+    await shot(page, 'ProductReview_Form_01_buoc2_sau_khi_chon_sao');
+    await attachText('ProductReview_Form_01_html_popup_sau_khi_chon_sao', (await modal.evaluate((el) => el.outerHTML)).slice(0, 20000));
 
     const placeholders = await modal.locator('[placeholder]').evaluateAll((els) => els.map((e) => e.getAttribute('placeholder') || ''));
     const modalText = (((await modal.innerText()) || '') + ' ' + placeholders.join(' ')).replace(/\s+/g, ' ');
@@ -2538,7 +2523,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
 
       const nameVal = await nameInput.inputValue().catch(() => '');
       const phoneVal = await phoneInput.inputValue().catch(() => '');
-      await attachText('Review_Form_01_thong_tin_dien_san', `Họ tên: ${nameVal}\nSố điện thoại: ${phoneVal}`);
+      await attachText('ProductReview_Form_01_thong_tin_dien_san', `Họ tên: ${nameVal}\nSố điện thoại: ${phoneVal}`);
       expect.soft(nameVal.toLowerCase(), `Họ tên điền sẵn phải khớp tài khoản (chứa "${TEST_NAME}")`).toContain(TEST_NAME.toLowerCase());
       expect.soft(phoneVal.replace(/\D/g, ''), 'Số điện thoại điền sẵn phải khớp tài khoản').toBe(TEST_PHONE.replace(/\D/g, ''));
     });
@@ -2562,7 +2547,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     await closeReviewModal(page);
   });
 
-  test('Review_Form_02: Kiểm tra click [Viết đánh giá] khi chưa đăng nhập', async ({ browser }) => {
+  test('ProductReview_Form_02: Kiểm tra click [Viết đánh giá] khi chưa đăng nhập', async ({ browser }) => {
     test.setTimeout(120000);
     const SOFT = { timeout: 3000 };
 
@@ -2580,7 +2565,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await expect(writeBtn, 'Khách phải thấy nút [Viết đánh giá]').toBeVisible({ timeout: 15000 });
       await writeBtn.click();
       await guestPage.waitForTimeout(1500);
-      await shot(guestPage, 'Review_Form_02_buoc1_sau_khi_click');
+      await shot(guestPage, 'ProductReview_Form_02_buoc1_sau_khi_click');
 
       const modal = guestPage.locator('.fixed:has-text("Đánh giá sản phẩm")').last();
       const loginPrompt = guestPage.locator(
@@ -2591,8 +2576,8 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       let outcome: 'popup_danh_gia' | 'yeu_cau_dang_nhap' | 'khong_phan_hoi' = 'khong_phan_hoi';
       if (await modal.isVisible().catch(() => false)) outcome = 'popup_danh_gia';
       else if (/dang-nhap|login/i.test(guestPage.url()) || (await loginPrompt.isVisible().catch(() => false))) outcome = 'yeu_cau_dang_nhap';
-      await attachText('Review_Form_02_ket_qua_quan_sat', `Phản ứng của web: ${outcome}\nURL: ${guestPage.url()}`);
-      console.log(`[Review_Form_02] Phản ứng của web khi khách click: ${outcome}`);
+      await attachText('ProductReview_Form_02_ket_qua_quan_sat', `Phản ứng của web: ${outcome}\nURL: ${guestPage.url()}`);
+      console.log(`[ProductReview_Form_02] Phản ứng của web khi khách click: ${outcome}`);
 
       // Expected: web phải phản ứng rõ ràng (mở popup đánh giá HOẶC yêu cầu đăng nhập)
       expect(outcome, 'Khách click [Viết đánh giá] phải mở popup đánh giá hoặc yêu cầu đăng nhập, không được im lặng').not.toBe('khong_phan_hoi');
@@ -2601,7 +2586,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
         // Step 2: chọn 1 sao để form mở rộng, rồi kiểm tra Họ tên/SĐT không bị điền sẵn
         await modal.getByText('Tạm ổn', { exact: true }).click();
         await guestPage.waitForTimeout(800);
-        await shot(guestPage, 'Review_Form_02_buoc2_khach_chon_sao');
+        await shot(guestPage, 'ProductReview_Form_02_buoc2_khach_chon_sao');
 
         const nameInput = modal.locator('input#fullName, input[name="fullName"]');
         const phoneInput = modal.locator('input#phone, input[name="phone"]');
@@ -2612,14 +2597,14 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
         await expect.soft(modal.locator('button:has-text("Gửi đánh giá")'), 'Nút [Gửi đánh giá] phải vô hiệu khi chưa đồng ý chính sách').toBeDisabled(SOFT);
         await closeReviewModal(guestPage);
       } else {
-        await attachText('Review_Form_02_ghi_chu', 'Web yêu cầu đăng nhập khi khách click [Viết đánh giá]; không có popup đánh giá.');
+        await attachText('ProductReview_Form_02_ghi_chu', 'Web yêu cầu đăng nhập khi khách click [Viết đánh giá]; không có popup đánh giá.');
       }
     } finally {
       await guestContext.close().catch(() => {});
     }
   });
 
-  test('Review_Form_03: Kiểm tra chọn từng mức sao và nhãn tương ứng', async ({ page }) => {
+  test('ProductReview_Form_03: Kiểm tra chọn từng mức sao và nhãn tương ứng', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.setTimeout(150000);
 
@@ -2662,7 +2647,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     // Trạng thái ban đầu: chưa chọn sao nào
     const baseline = await readStars();
     expect(baseline, 'Phải tìm thấy đủ 5 nhãn sao (Rất tệ / Tệ / Tạm ổn / Tốt / Rất tốt) trong popup').not.toBeNull();
-    await attachText('Review_Form_03_trang_thai_ban_dau', JSON.stringify(baseline, null, 2));
+    await attachText('ProductReview_Form_03_trang_thai_ban_dau', JSON.stringify(baseline, null, 2));
     const unselectedSig = baseline![0].iconSig;
     const unselectedLabelSig = baseline![0].labelSig;
     expect.soft(new Set(baseline!.map((s) => s.iconSig)).size, 'Ban đầu cả 5 sao phải cùng trạng thái (chưa chọn)').toBe(1);
@@ -2684,7 +2669,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
         const activeCount = active.filter(Boolean).length;
         const expectedPattern = LABELS.map((_, i) => i < level);
         summary.push(`${level} sao "${text}": tô [${active.map((a) => (a ? '★' : '☆')).join('')}]`);
-        console.log(`[Review_Form_03] ${summary[summary.length - 1]}`);
+        console.log(`[ProductReview_Form_03] ${summary[summary.length - 1]}`);
 
         expect.soft(activeCount, `Chọn "${text}" phải tô đúng ${level} sao`).toBe(level);
         expect.soft(active, `Các sao được tô phải liên tiếp từ sao thứ 1 đến sao thứ ${level}`).toEqual(expectedPattern);
@@ -2698,11 +2683,11 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
           }
         });
 
-        await shot(page, `Review_Form_03_chon_${level}_sao`);
+        await shot(page, `ProductReview_Form_03_chon_${level}_sao`);
       });
     }
 
-    await attachText('Review_Form_03_tong_hop', summary.join('\n'));
+    await attachText('ProductReview_Form_03_tong_hop', summary.join('\n'));
 
     // Đổi lại mức thấp hơn: chọn 2 sao sau khi đang 5 sao -> chỉ còn 2 sao được tô
     await test.step('Đổi từ 5 sao về 2 sao', async () => {
@@ -2717,7 +2702,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     await closeReviewModal(page);
   });
 
-  test('Review_Form_04: Kiểm tra nút [Gửi đánh giá] khi chỉ chọn sao, chưa đồng ý chính sách', async ({ page }) => {
+  test('ProductReview_Form_04: Kiểm tra nút [Gửi đánh giá] khi chỉ chọn sao, chưa đồng ý chính sách', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.setTimeout(120000);
     const SOFT = { timeout: 3000 };
@@ -2754,14 +2739,14 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await expect.soft(submit, 'Phải có nút [Gửi đánh giá]').toBeVisible(SOFT);
       await expect.soft(submit, 'Nút Gửi phải bị vô hiệu khi chưa đồng ý chính sách').toBeDisabled(SOFT);
     });
-    await shot(page, 'Review_Form_04_chua_dong_y_chinh_sach');
+    await shot(page, 'ProductReview_Form_04_chua_dong_y_chinh_sach');
 
     await test.step('Ép bấm nút bị vô hiệu: không gửi được', async () => {
       watching = true;
       await submit.click({ force: true, timeout: 3000 }).catch(() => {});
       await page.waitForTimeout(2000);
       watching = false;
-      await attachText('Review_Form_04_request_khi_ep_bam', postRequests.join('\n') || '(không có request nào)');
+      await attachText('ProductReview_Form_04_request_khi_ep_bam', postRequests.join('\n') || '(không có request nào)');
       await expect.soft(modal, 'Popup vẫn phải mở (không gửi được)').toBeVisible(SOFT);
       expect.soft(postRequests, 'Không được có request gửi đánh giá nào khi bấm nút bị vô hiệu').toEqual([]);
     });
@@ -2771,9 +2756,9 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await setAgree(modal, page, true);
       await expect.soft(agree, 'Sau khi tick checkbox phải ở trạng thái đã chọn').toBeChecked(SOFT);
       const enabledWhenChecked = await submit.isEnabled().catch(() => false);
-      await attachText('Review_Form_04_doi_chung', `Nút Gửi sau khi tick chính sách: ${enabledWhenChecked ? 'bật' : 'vẫn vô hiệu (có thể cần thêm nhận xét)'}`);
-      console.log(`[Review_Form_04] Sau khi tick chính sách, nút Gửi: ${enabledWhenChecked ? 'bật' : 'vẫn vô hiệu'}`);
-      await shot(page, 'Review_Form_04_sau_khi_tick');
+      await attachText('ProductReview_Form_04_doi_chung', `Nút Gửi sau khi tick chính sách: ${enabledWhenChecked ? 'bật' : 'vẫn vô hiệu (có thể cần thêm nhận xét)'}`);
+      console.log(`[ProductReview_Form_04] Sau khi tick chính sách, nút Gửi: ${enabledWhenChecked ? 'bật' : 'vẫn vô hiệu'}`);
+      await shot(page, 'ProductReview_Form_04_sau_khi_tick');
 
       await setAgree(modal, page, false);
       await expect.soft(agree, 'Sau khi bỏ tick checkbox phải chưa chọn').not.toBeChecked(SOFT);
@@ -2784,7 +2769,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     await closeReviewModal(page);
   });
 
-  test('Review_Form_05: Kiểm tra nút [Gửi đánh giá] khi đã đồng ý chính sách nhưng chưa chọn sao', async ({ page }) => {
+  test('ProductReview_Form_05: Kiểm tra nút [Gửi đánh giá] khi đã đồng ý chính sách nhưng chưa chọn sao', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.setTimeout(120000);
     const SOFT = { timeout: 3000 };          // mỗi soft-assert chỉ chờ tối đa 3 giây
@@ -2837,7 +2822,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     const tryForceSubmit = async (where: string): Promise<string> => {
       if (!(await submit.isVisible().catch(() => false))) return 'nut_gui_dang_an';
       if (await submit.isEnabled().catch(() => false)) {
-        note('defect-note', `[Review_Form_05] ${where}: nút [Gửi đánh giá] đang BẬT dù chưa chọn sao -> KHÔNG bấm để tránh tạo đánh giá thật.`);
+        note('defect-note', `[ProductReview_Form_05] ${where}: nút [Gửi đánh giá] đang BẬT dù chưa chọn sao -> KHÔNG bấm để tránh tạo đánh giá thật.`);
         return 'nut_dang_bat_khong_bam';
       }
       watching = true;
@@ -2858,7 +2843,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       nutGuiHienThi: await submit.isVisible().catch(() => false),
       nutGuiBat: await isEnabled(submit),
     };
-    await shot(page, 'Review_Form_05_buoc0_chua_chon_sao');
+    await shot(page, 'ProductReview_Form_05_buoc0_chua_chon_sao');
  
     // ---------- Step 1 (theo Excel): tick đồng ý chính sách, nhập nhận xét, KHÔNG chọn sao ----------
     await test.step('Step 1: Tick đồng ý, nhập nhận xét khi CHƯA chọn sao', async () => {
@@ -2867,10 +2852,10 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
         if (textareaVisibleBefore) await textarea.fill(COMMENT);
         if (agreeVisibleBefore) await setAgree(modal, page, true);
         await page.waitForTimeout(500);
-        await shot(page, 'Review_Form_05_buoc1_da_tick_chua_chon_sao');
+        await shot(page, 'ProductReview_Form_05_buoc1_da_tick_chua_chon_sao');
       } else {
-        // Form mở rộng chỉ hiện SAU khi chọn sao (đúng như Review_Form_01) -> không thể tick/nhập khi chưa chọn sao
-        note('rule-check', '[Review_Form_05] Chưa chọn sao thì ô nhận xét và checkbox chính sách chưa hiển thị -> không thể tick đồng ý/nhập nhận xét khi chưa chọn sao (bị chặn ngay từ giao diện).');
+        // Form mở rộng chỉ hiện SAU khi chọn sao (đúng như ProductReview_Form_01) -> không thể tick/nhập khi chưa chọn sao
+        note('rule-check', '[ProductReview_Form_05] Chưa chọn sao thì ô nhận xét và checkbox chính sách chưa hiển thị -> không thể tick đồng ý/nhập nhận xét khi chưa chọn sao (bị chặn ngay từ giao diện).');
       }
     });
  
@@ -2882,7 +2867,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
  
       const how = await tryForceSubmit('khi chưa chọn sao');
       observed.epBamKhiChuaChonSao = how;
-      await attachText('Review_Form_05_request_khi_chua_chon_sao', postRequests.join('\n') || '(không có request nào)');
+      await attachText('ProductReview_Form_05_request_khi_chua_chon_sao', postRequests.join('\n') || '(không có request nào)');
       await expect.soft(modal, 'Popup vẫn phải mở (không gửi được)').toBeVisible(SOFT);
       expect.soft(postRequests, 'Không được có request gửi đánh giá nào khi chưa chọn sao').toEqual([]);
     });
@@ -2899,7 +2884,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await expect.soft(agree, 'Checkbox chính sách phải ở trạng thái đã chọn').toBeChecked(SOFT);
       const sigSelected = await readStarSig();
       expect.soft(sigSelected, 'Sau khi chọn sao, chữ ký dải sao phải khác trạng thái chưa chọn').not.toBe(sigBefore);
-      await shot(page, 'Review_Form_05_doi_chung_da_chon_sao');
+      await shot(page, 'ProductReview_Form_05_doi_chung_da_chon_sao');
  
       // Click lại chính sao vừa chọn để thử bỏ chọn
       await modal.getByText('Tạm ổn', { exact: true }).click();
@@ -2907,7 +2892,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       const sigAfter = await readStarSig();
       const deselected = sigAfter === sigBefore;
       observed.coTheBoChonSao = deselected;
-      await shot(page, 'Review_Form_05_doi_chung_sau_khi_click_lai_sao');
+      await shot(page, 'ProductReview_Form_05_doi_chung_sau_khi_click_lai_sao');
  
       if (deselected) {
         // Đã về trạng thái "không có sao" -> kiểm tra nút Gửi
@@ -2919,25 +2904,25 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
  
         postRequests.length = 0;
         observed.epBamSauKhiBoSao = await tryForceSubmit('sau khi bỏ chọn sao');
-        await attachText('Review_Form_05_request_sau_khi_bo_sao', postRequests.join('\n') || '(không có request nào)');
+        await attachText('ProductReview_Form_05_request_sau_khi_bo_sao', postRequests.join('\n') || '(không có request nào)');
         await expect.soft(modal, 'Popup vẫn phải mở (không gửi được)').toBeVisible(SOFT);
         expect.soft(postRequests, 'Không được có request gửi đánh giá nào khi không có sao').toEqual([]);
       } else {
-        note('ux-note', '[Review_Form_05] Click lại đúng sao đang chọn không bỏ chọn được -> đã chọn sao thì luôn có sao; trạng thái "đồng ý chính sách nhưng chưa chọn sao" không thể xảy ra qua giao diện.');
+        note('ux-note', '[ProductReview_Form_05] Click lại đúng sao đang chọn không bỏ chọn được -> đã chọn sao thì luôn có sao; trạng thái "đồng ý chính sách nhưng chưa chọn sao" không thể xảy ra qua giao diện.');
       }
     });
  
     // ---------- Đính kèm số liệu ghi nhận ----------
-    await attachText('Review_Form_05_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
-    console.log('[Review_Form_05] Số liệu ghi nhận:', JSON.stringify(observed));
-    await shot(page, 'Review_Form_05_ket_thuc');
+    await attachText('ProductReview_Form_05_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
+    console.log('[ProductReview_Form_05] Số liệu ghi nhận:', JSON.stringify(observed));
+    await shot(page, 'ProductReview_Form_05_ket_thuc');
  
     // Không gửi gì lên web: chỉ đóng popup
     await closeReviewModal(page);
   });
  
 
-  test('Review_Form_06: Kiểm tra nút [Gửi đánh giá] khi có sao + đồng ý nhưng không nhập nội dung', async ({ page }) => {
+  test('ProductReview_Form_06: Kiểm tra nút [Gửi đánh giá] khi có sao + đồng ý nhưng không nhập nội dung', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.setTimeout(120000);
     const SOFT = { timeout: 3000 };          // mỗi soft-assert chỉ chờ tối đa 3 giây
@@ -2984,7 +2969,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await expect.soft(agree, 'Checkbox chính sách phải ở trạng thái đã chọn').toBeChecked(SOFT);
       await expect.soft(nameInput, 'Họ tên phải có giá trị').not.toHaveValue('', SOFT);
       await expect.soft(phoneInput, 'Số điện thoại phải có giá trị').not.toHaveValue('', SOFT);
-      await shot(page, 'Review_Form_06_buoc1_de_trong_nhan_xet');
+      await shot(page, 'ProductReview_Form_06_buoc1_de_trong_nhan_xet');
     });
 
     // ---------- Expected 1: xác định nội dung nhận xét có bắt buộc hay không ----------
@@ -2996,8 +2981,8 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       contentRequired = !enabled;
       observed.nutGuiBatKhiDeTrongNhanXet = enabled;
       observed.noiDungNhanXetBatBuoc = contentRequired;
-      console.log(`[Review_Form_06] Để trống nhận xét -> nút Gửi ${enabled ? 'BẬT' : 'vô hiệu'} => nhận xét ${contentRequired ? 'BẮT BUỘC' : 'KHÔNG bắt buộc (tùy chọn)'}`);
-      note('rule-check', `[Review_Form_06] Ô nhận xét là ${contentRequired ? 'BẮT BUỘC (nút Gửi bị vô hiệu khi để trống)' : 'TÙY CHỌN (nút Gửi vẫn bật khi để trống)'} -> cập nhật Expected Output/Note trong Excel.`);
+      console.log(`[ProductReview_Form_06] Để trống nhận xét -> nút Gửi ${enabled ? 'BẬT' : 'vô hiệu'} => nhận xét ${contentRequired ? 'BẮT BUỘC' : 'KHÔNG bắt buộc (tùy chọn)'}`);
+      note('rule-check', `[ProductReview_Form_06] Ô nhận xét là ${contentRequired ? 'BẮT BUỘC (nút Gửi bị vô hiệu khi để trống)' : 'TÙY CHỌN (nút Gửi vẫn bật khi để trống)'} -> cập nhật Expected Output/Note trong Excel.`);
     });
 
     // ---------- Nhánh A: nội dung BẮT BUỘC -> nút vô hiệu, không gửi được, nhập nội dung thì bật ----------
@@ -3010,7 +2995,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
         await submit.click({ force: true, timeout: 3000 }).catch(() => {});
         await page.waitForTimeout(2000);
         watching = false;
-        await attachText('Review_Form_06_request_khi_ep_bam', postRequests.join('\n') || '(không có request nào)');
+        await attachText('ProductReview_Form_06_request_khi_ep_bam', postRequests.join('\n') || '(không có request nào)');
         await expect.soft(modal, 'Popup vẫn phải mở (không gửi được)').toBeVisible(SOFT);
         expect.soft(postRequests, 'Không được có request gửi đánh giá nào khi để trống nhận xét').toEqual([]);
       });
@@ -3021,13 +3006,13 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
         const enabledWithContent = await isEnabled();
         observed.nutGuiBatSauKhiNhapNoiDung = enabledWithContent;
         expect.soft(enabledWithContent, 'Có đủ sao + đồng ý + nhận xét + họ tên/SĐT thì nút Gửi phải bật').toBe(true);
-        await shot(page, 'Review_Form_06_doi_chung_da_nhap_noi_dung');
+        await shot(page, 'ProductReview_Form_06_doi_chung_da_nhap_noi_dung');
         // Không bấm gửi
       });
     } else {
       await test.step('Nhánh B: Nhận xét tùy chọn -> nút Gửi bật khi để trống (KHÔNG bấm gửi)', async () => {
         await expect.soft(submit, 'Nhận xét tùy chọn thì nút Gửi phải được bật khi đủ sao + đồng ý').toBeEnabled(SOFT);
-        await shot(page, 'Review_Form_06_nut_gui_bat_khi_de_trong');
+        await shot(page, 'ProductReview_Form_06_nut_gui_bat_khi_de_trong');
       });
 
       await test.step('Đối chứng: bỏ tick đồng ý -> nút Gửi vô hiệu lại (chứng minh nút phụ thuộc đúng điều kiện)', async () => {
@@ -3044,23 +3029,23 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await page.waitForTimeout(500);
       const enabledWhitespace = await isEnabled();
       observed.nutGuiBatKhiNhanXetToanKhoangTrang = enabledWhitespace;
-      console.log(`[Review_Form_06] Nhận xét toàn khoảng trắng -> nút Gửi ${enabledWhitespace ? 'BẬT' : 'vô hiệu'}`);
+      console.log(`[ProductReview_Form_06] Nhận xét toàn khoảng trắng -> nút Gửi ${enabledWhitespace ? 'BẬT' : 'vô hiệu'}`);
       if (contentRequired && enabledWhitespace) {
-        note('defect-note', '[Review_Form_06] [Cần xác nhận] Nhận xét bắt buộc nhưng chuỗi toàn khoảng trắng vẫn làm nút Gửi bật -> có thể gửi đánh giá "trống" (cần trim).');
+        note('defect-note', '[ProductReview_Form_06] [Cần xác nhận] Nhận xét bắt buộc nhưng chuỗi toàn khoảng trắng vẫn làm nút Gửi bật -> có thể gửi đánh giá "trống" (cần trim).');
       }
-      await shot(page, 'Review_Form_06_nhan_xet_toan_khoang_trang');
+      await shot(page, 'ProductReview_Form_06_nhan_xet_toan_khoang_trang');
     });
 
     // ---------- Đính kèm số liệu ghi nhận ----------
-    await attachText('Review_Form_06_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
-    console.log('[Review_Form_06] Số liệu ghi nhận:', JSON.stringify(observed));
+    await attachText('ProductReview_Form_06_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
+    console.log('[ProductReview_Form_06] Số liệu ghi nhận:', JSON.stringify(observed));
 
     // Không gửi gì lên web: xóa dữ liệu đã nhập và đóng popup
     await textarea.fill('').catch(() => {});
     await closeReviewModal(page);
   });
 
-  test('Review_Form_07: Kiểm tra nút [Gửi đánh giá] được bật khi nhập đủ thông tin hợp lệ', async ({ page }) => {
+  test('ProductReview_Form_07: Kiểm tra nút [Gửi đánh giá] được bật khi nhập đủ thông tin hợp lệ', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.setTimeout(120000);
     const SOFT = { timeout: 3000 };          // mỗi soft-assert chỉ chờ tối đa 3 giây
@@ -3116,7 +3101,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await expect.soft(submit, 'Chưa đồng ý chính sách thì nút Gửi phải vô hiệu').toBeDisabled(SOFT);
       colorDisabled = await readButtonColor();
       observed.mauNutKhiVoHieu = colorDisabled;
-      await shot(page, 'Review_Form_07_truoc_khi_tick_dong_y');
+      await shot(page, 'ProductReview_Form_07_truoc_khi_tick_dong_y');
     });
 
     // ---------- Step 4 / Expected 1: tick đồng ý -> nút [Gửi đánh giá] được bật ----------
@@ -3132,7 +3117,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       colorEnabled = await readButtonColor();
       observed.mauNutKhiBat = colorEnabled;
       expect.soft(colorEnabled, 'Nút khi bật phải đổi màu so với lúc vô hiệu (xanh đậm thay vì màu nhạt)').not.toBe(colorDisabled);
-      await shot(page, 'Review_Form_07_nut_gui_dang_bat');
+      await shot(page, 'ProductReview_Form_07_nut_gui_dang_bat');
       // TUYỆT ĐỐI không bấm [Gửi đánh giá]: tránh tạo đánh giá thật trên Production
     });
 
@@ -3145,7 +3130,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       const colorAfter = await readButtonColor();
       observed.mauNutSauKhiBoTick = colorAfter;
       expect.soft(colorAfter, 'Sau khi bỏ tick, màu nút phải trở về như lúc vô hiệu').toBe(colorDisabled);
-      await shot(page, 'Review_Form_07_sau_khi_bo_tick');
+      await shot(page, 'ProductReview_Form_07_sau_khi_bo_tick');
     });
 
     // ---------- Đối chứng: tick lại -> nút bật lại (kiểm tra bật/tắt nhiều lần, không bị kẹt trạng thái) ----------
@@ -3157,14 +3142,14 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     });
 
     // ---------- Đính kèm số liệu ghi nhận ----------
-    await attachText('Review_Form_07_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
-    console.log('[Review_Form_07] Số liệu ghi nhận:', JSON.stringify(observed));
+    await attachText('ProductReview_Form_07_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
+    console.log('[ProductReview_Form_07] Số liệu ghi nhận:', JSON.stringify(observed));
 
     // Không gửi gì lên web: chỉ đóng popup
     await closeReviewModal(page);
   });
 
-  test('Review_Form_08: Kiểm tra trường [Họ tên (bắt buộc)]', async ({ page }) => {
+  test('ProductReview_Form_08: Kiểm tra trường [Họ tên (bắt buộc)]', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.setTimeout(150000);
     const SOFT = { timeout: 3000 };          // mỗi soft-assert chỉ chờ tối đa 3 giây
@@ -3223,7 +3208,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await submit.click({ force: true, timeout: 3000 }).catch(() => {});
       await page.waitForTimeout(1500);
       watching = false;
-      await attachText(`Review_Form_08_request_${where}`, postRequests.join('\n') || '(không có request nào)');
+      await attachText(`ProductReview_Form_08_request_${where}`, postRequests.join('\n') || '(không có request nào)');
       expect.soft(postRequests, `[${where}] Không được có request gửi đánh giá khi nút bị vô hiệu`).toEqual([]);
       return 'da_ep_bam_nut_vo_hieu';
     };
@@ -3256,7 +3241,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       const enabled = await isEnabled();
       observed.doiChung_nutBatKhiHoTenHopLe = enabled;
       expect.soft(enabled, 'Đủ sao + nhận xét + Họ tên + SĐT + đồng ý thì nút Gửi phải bật').toBe(true);
-      await shot(page, 'Review_Form_08_doi_chung_ho_ten_hop_le');
+      await shot(page, 'ProductReview_Form_08_doi_chung_ho_ten_hop_le');
     });
 
     // ---------- Step 1 / Expected 1: xóa trống Họ tên ----------
@@ -3267,7 +3252,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await expect.soft(nameInput, 'Ô Họ tên phải trống').toHaveValue('', SOFT);
       expect.soft(enabled, 'Họ tên trống thì nút Gửi phải bị vô hiệu').toBe(false);
       (observed.buoc1_trong as any).epBam = await forceSubmitIfDisabled('ho_ten_trong');
-      await shot(page, 'Review_Form_08_buoc1_ho_ten_trong');
+      await shot(page, 'ProductReview_Form_08_buoc1_ho_ten_trong');
     });
 
     // ---------- Step 2 / Expected 2: chỉ toàn khoảng trắng ----------
@@ -3277,11 +3262,11 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       observed.buoc2_khoangTrang = { nutBat: enabled };
       expect.soft(enabled, 'Họ tên toàn khoảng trắng phải bị coi là trống (nút Gửi vô hiệu)').toBe(false);
       if (enabled) {
-        note('defect-note', '[Review_Form_08] Họ tên chỉ toàn khoảng trắng nhưng nút [Gửi đánh giá] vẫn BẬT -> thiếu trim, có thể gửi đánh giá với tên trống. KHÔNG bấm gửi.');
+        note('defect-note', '[ProductReview_Form_08] Họ tên chỉ toàn khoảng trắng nhưng nút [Gửi đánh giá] vẫn BẬT -> thiếu trim, có thể gửi đánh giá với tên trống. KHÔNG bấm gửi.');
       } else {
         (observed.buoc2_khoangTrang as any).epBam = await forceSubmitIfDisabled('ho_ten_khoang_trang');
       }
-      await shot(page, 'Review_Form_08_buoc2_khoang_trang');
+      await shot(page, 'ProductReview_Form_08_buoc2_khoang_trang');
     });
 
     // ---------- Step 3 / Expected 3: tên có dấu dài 50 ký tự -> chấp nhận ----------
@@ -3292,7 +3277,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       observed.buoc3_50kyTu = { gioTri: val, doDai: val.length, nutBat: enabled };
       expect.soft(val, 'Ô Họ tên phải giữ nguyên tên có dấu 50 ký tự').toBe(NAME_50);
       expect.soft(enabled, 'Họ tên hợp lệ 50 ký tự thì nút Gửi phải bật').toBe(true);
-      await shot(page, 'Review_Form_08_buoc3_50_ky_tu');
+      await shot(page, 'ProductReview_Form_08_buoc3_50_ky_tu');
     });
 
     // ---------- Step 4 / Expected 4: tên rất dài (>= 100 ký tự) -> giới hạn độ dài hoặc báo lỗi, không vỡ giao diện ----------
@@ -3302,16 +3287,16 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       const enabled = await isEnabled();
       const ov = await readOverflow();
       observed.buoc4_rat_dai = { daNhap: NAME_LONG.length, thucTe: val.length, nutBat: enabled, ...ov };
-      console.log(`[Review_Form_08] Nhập ${NAME_LONG.length} ký tự -> nhận ${val.length} ký tự (maxlength=${ov.maxlength}), nút Gửi ${enabled ? 'BẬT' : 'vô hiệu'}`);
+      console.log(`[ProductReview_Form_08] Nhập ${NAME_LONG.length} ký tự -> nhận ${val.length} ký tự (maxlength=${ov.maxlength}), nút Gửi ${enabled ? 'BẬT' : 'vô hiệu'}`);
 
       // Hoặc bị cắt bớt (giới hạn độ dài), hoặc nút Gửi bị vô hiệu (báo lỗi)
       expect.soft(val.length < NAME_LONG.length || !enabled, `Tên ${NAME_LONG.length} ký tự phải bị giới hạn độ dài hoặc bị chặn gửi, thực tế nhận ${val.length} và nút ${enabled ? 'bật' : 'tắt'}`).toBe(true);
       expect.soft(ov.modalOverflowX, 'Tên dài không được làm popup tràn ngang').toBe(false);
       expect.soft(ov.inputInsideModal, 'Ô Họ tên phải nằm trọn trong popup').toBe(true);
       if (val.length >= NAME_LONG.length && enabled) {
-        note('defect-note', `[Review_Form_08] [Cần xác nhận] Họ tên ${val.length} ký tự được chấp nhận hoàn toàn, không có giới hạn độ dài. KHÔNG bấm gửi.`);
+        note('defect-note', `[ProductReview_Form_08] [Cần xác nhận] Họ tên ${val.length} ký tự được chấp nhận hoàn toàn, không có giới hạn độ dài. KHÔNG bấm gửi.`);
       }
-      await shot(page, 'Review_Form_08_buoc4_rat_dai');
+      await shot(page, 'ProductReview_Form_08_buoc4_rat_dai');
     });
 
     // ---------- Step 5 / Expected 5: có số và ký tự đặc biệt (@#$%) ----------
@@ -3320,10 +3305,10 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       const val = await nameInput.inputValue();
       const enabled = await isEnabled();
       observed.buoc5_kyTuDacBiet = { gioTri: val, nutBat: enabled, biLocKyTu: val !== NAME_SPECIAL };
-      console.log(`[Review_Form_08] Họ tên "${NAME_SPECIAL}" -> giá trị "${val}", nút Gửi ${enabled ? 'BẬT' : 'vô hiệu'}`);
-      note('rule-check', `[Review_Form_08] Họ tên có số/ký tự đặc biệt: ${val !== NAME_SPECIAL ? 'ký tự bị lọc khi nhập' : enabled ? 'được CHẤP NHẬN (nút Gửi bật)' : 'bị CHẶN (nút Gửi vô hiệu)'} -> cập nhật Expected Output trong Excel.`);
+      console.log(`[ProductReview_Form_08] Họ tên "${NAME_SPECIAL}" -> giá trị "${val}", nút Gửi ${enabled ? 'BẬT' : 'vô hiệu'}`);
+      note('rule-check', `[ProductReview_Form_08] Họ tên có số/ký tự đặc biệt: ${val !== NAME_SPECIAL ? 'ký tự bị lọc khi nhập' : enabled ? 'được CHẤP NHẬN (nút Gửi bật)' : 'bị CHẶN (nút Gửi vô hiệu)'} -> cập nhật Expected Output trong Excel.`);
       await expect.soft(modal, 'Popup vẫn phải hiển thị, không lỗi').toBeVisible(SOFT);
-      await shot(page, 'Review_Form_08_buoc5_ky_tu_dac_biet');
+      await shot(page, 'ProductReview_Form_08_buoc5_ky_tu_dac_biet');
     });
 
     // ---------- Expected chung: không lỗi hệ thống ----------
@@ -3332,15 +3317,15 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     });
 
     // ---------- Đính kèm số liệu ghi nhận ----------
-    await attachText('Review_Form_08_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
-    console.log('[Review_Form_08] Số liệu ghi nhận:', JSON.stringify(observed));
+    await attachText('ProductReview_Form_08_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
+    console.log('[ProductReview_Form_08] Số liệu ghi nhận:', JSON.stringify(observed));
 
     // Không gửi gì lên web: trả Họ tên về giá trị hợp lệ rồi đóng popup
     await nameInput.fill(TEST_NAME).catch(() => {});
     await closeReviewModal(page);
   });
 
-  test('Review_Form_09: Kiểm tra trường [Số điện thoại (bắt buộc)]', async ({ page }) => {
+  test('ProductReview_Form_09: Kiểm tra trường [Số điện thoại (bắt buộc)]', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.setTimeout(150000);
     const SOFT = { timeout: 3000 };          // mỗi soft-assert chỉ chờ tối đa 3 giây
@@ -3395,7 +3380,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await submit.click({ force: true, timeout: 3000 }).catch(() => {});
       await page.waitForTimeout(1500);
       watching = false;
-      await attachText(`Review_Form_09_request_${where}`, postRequests.join('\n') || '(không có request nào)');
+      await attachText(`ProductReview_Form_09_request_${where}`, postRequests.join('\n') || '(không có request nào)');
       expect.soft(postRequests, `[${where}] Không được có request gửi đánh giá khi nút bị vô hiệu`).toEqual([]);
       return 'da_ep_bam_nut_vo_hieu';
     };
@@ -3417,7 +3402,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       const rejected = val !== typed || !enabled || err !== '';
       const result = { nhap: typed, thucTe: val, nutBat: enabled, thongBaoLoi: err, biTuChoi: rejected };
       observed[key] = result;
-      console.log(`[Review_Form_09] ${key}: nhập "${typed}" -> giá trị "${val}", nút ${enabled ? 'BẬT' : 'vô hiệu'}${err ? `, lỗi: ${err}` : ''}`);
+      console.log(`[ProductReview_Form_09] ${key}: nhập "${typed}" -> giá trị "${val}", nút ${enabled ? 'BẬT' : 'vô hiệu'}${err ? `, lỗi: ${err}` : ''}`);
       return result;
     };
 
@@ -3447,7 +3432,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       const enabled = await isEnabled();
       observed.doiChung_nutBatKhiSdtHopLe = enabled;
       expect.soft(enabled, 'Đủ sao + nhận xét + Họ tên + SĐT + đồng ý thì nút Gửi phải bật').toBe(true);
-      await shot(page, 'Review_Form_09_doi_chung_sdt_hop_le');
+      await shot(page, 'ProductReview_Form_09_doi_chung_sdt_hop_le');
     });
 
     // ---------- Step 1 / Expected 1: xóa trống SĐT ----------
@@ -3455,7 +3440,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       const r = await runCase('buoc1_trong', '');
       expect.soft(r.nutBat, 'SĐT trống thì nút Gửi phải bị vô hiệu').toBe(false);
       (observed.buoc1_trong as any).epBam = await forceSubmitIfDisabled('sdt_trong');
-      await shot(page, 'Review_Form_09_buoc1_sdt_trong');
+      await shot(page, 'ProductReview_Form_09_buoc1_sdt_trong');
     });
 
     // ---------- Step 2 / Expected 2: 9 chữ số (097817377) -> không hợp lệ ----------
@@ -3464,11 +3449,11 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       expect.soft(r.nutBat || r.thongBaoLoi !== '' ? r.thongBaoLoi !== '' : true, '9 chữ số: nếu nút còn bật thì phải có thông báo SĐT không hợp lệ').toBe(true);
       expect.soft(r.nutBat, '9 chữ số (thiếu số) thì nút Gửi phải bị vô hiệu').toBe(false);
       if (r.nutBat) {
-        note('defect-note', '[Review_Form_09] SĐT 9 chữ số nhưng nút [Gửi đánh giá] vẫn BẬT -> không kiểm tra độ dài SĐT. KHÔNG bấm gửi.');
+        note('defect-note', '[ProductReview_Form_09] SĐT 9 chữ số nhưng nút [Gửi đánh giá] vẫn BẬT -> không kiểm tra độ dài SĐT. KHÔNG bấm gửi.');
       } else {
         (observed.buoc2_9so as any).epBam = await forceSubmitIfDisabled('sdt_9_so');
       }
-      await shot(page, 'Review_Form_09_buoc2_9_so');
+      await shot(page, 'ProductReview_Form_09_buoc2_9_so');
     });
 
     // ---------- Step 3 / Expected 3: 10 chữ số hợp lệ (0978173770) -> chấp nhận ----------
@@ -3477,7 +3462,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       expect.soft(r.thucTe, 'Ô SĐT phải giữ nguyên SĐT 10 số hợp lệ').toBe(PHONE_10);
       expect.soft(r.nutBat, 'SĐT 10 số hợp lệ thì nút Gửi phải bật').toBe(true);
       expect.soft(r.thongBaoLoi, 'SĐT hợp lệ không được hiện thông báo lỗi').toBe('');
-      await shot(page, 'Review_Form_09_buoc3_10_so_hop_le');
+      await shot(page, 'ProductReview_Form_09_buoc3_10_so_hop_le');
     });
 
     // ---------- Step 4 / Expected 4: 11 chữ số (09781737701) -> báo không hợp lệ hoặc không cho nhập thêm ----------
@@ -3485,9 +3470,9 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       const r = await runCase('buoc4_11so', PHONE_11);
       expect.soft(r.biTuChoi, `11 chữ số phải bị cắt bớt, bị chặn gửi hoặc báo lỗi, thực tế giá trị "${r.thucTe}", nút ${r.nutBat ? 'bật' : 'tắt'}`).toBe(true);
       if (!r.biTuChoi) {
-        note('defect-note', '[Review_Form_09] SĐT 11 chữ số được chấp nhận hoàn toàn, nút Gửi vẫn bật. KHÔNG bấm gửi.');
+        note('defect-note', '[ProductReview_Form_09] SĐT 11 chữ số được chấp nhận hoàn toàn, nút Gửi vẫn bật. KHÔNG bấm gửi.');
       }
-      await shot(page, 'Review_Form_09_buoc4_11_so');
+      await shot(page, 'ProductReview_Form_09_buoc4_11_so');
     });
 
     // ---------- Step 5 / Expected 5: chữ cái và ký tự đặc biệt ----------
@@ -3499,18 +3484,18 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
         `SĐT có chữ cái "${r.thucTe}" thì nút Gửi phải bị vô hiệu và có báo lỗi, thực tế nút ${r.nutBat ? 'bật' : 'tắt'}, lỗi "${r.thongBaoLoi}"`).toBe(true);
       expect.soft(r.biTuChoi, 'SĐT có chữ cái phải bị lọc, chặn gửi hoặc báo lỗi').toBe(true);
       if (hasLetters && r.nutBat) {
-        note('defect-note', `[Review_Form_09] SĐT chứa chữ cái "${r.thucTe}" nhưng nút [Gửi đánh giá] vẫn BẬT. KHÔNG bấm gửi.`);
+        note('defect-note', `[ProductReview_Form_09] SĐT chứa chữ cái "${r.thucTe}" nhưng nút [Gửi đánh giá] vẫn BẬT. KHÔNG bấm gửi.`);
       }
-      await shot(page, 'Review_Form_09_buoc5a_chu_cai');
+      await shot(page, 'ProductReview_Form_09_buoc5a_chu_cai');
     });
 
     await test.step('Step 5b: Nhập ký tự đặc biệt (0978-173-770) -> bị chặn hoặc báo lỗi', async () => {
       const r = await runCase('buoc5b_kyTuDacBiet', PHONE_SPECIAL);
       expect.soft(/[^\d]/.test(r.thucTe) ? r.nutBat === false || r.thongBaoLoi !== '' : true, `Ký tự đặc biệt chỉ được tồn tại nếu nút Gửi bị vô hiệu hoặc có báo lỗi, thực tế "${r.thucTe}"`).toBe(true);
       if (/[^\d]/.test(r.thucTe) && r.nutBat) {
-        note('defect-note', `[Review_Form_09] SĐT chứa ký tự đặc biệt "${r.thucTe}" nhưng nút [Gửi đánh giá] vẫn BẬT. KHÔNG bấm gửi.`);
+        note('defect-note', `[ProductReview_Form_09] SĐT chứa ký tự đặc biệt "${r.thucTe}" nhưng nút [Gửi đánh giá] vẫn BẬT. KHÔNG bấm gửi.`);
       }
-      await shot(page, 'Review_Form_09_buoc5b_ky_tu_dac_biet');
+      await shot(page, 'ProductReview_Form_09_buoc5b_ky_tu_dac_biet');
     });
 
     // ---------- Step 6 / Expected 6: 10 số không bắt đầu bằng 0 (9781737701) -> không hợp lệ ----------
@@ -3518,11 +3503,11 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       const r = await runCase('buoc6_khongBatDauBang0', PHONE_NO_ZERO);
       expect.soft(r.nutBat, 'SĐT 10 số không bắt đầu bằng 0 thì nút Gửi phải bị vô hiệu (hoặc báo không hợp lệ)').toBe(false);
       if (r.nutBat) {
-        note('defect-note', '[Review_Form_09] SĐT 10 số không bắt đầu bằng 0 vẫn được chấp nhận, nút Gửi BẬT -> không kiểm tra đầu số. KHÔNG bấm gửi.');
+        note('defect-note', '[ProductReview_Form_09] SĐT 10 số không bắt đầu bằng 0 vẫn được chấp nhận, nút Gửi BẬT -> không kiểm tra đầu số. KHÔNG bấm gửi.');
       } else {
         (observed.buoc6_khongBatDauBang0 as any).epBam = await forceSubmitIfDisabled('sdt_khong_bat_dau_0');
       }
-      await shot(page, 'Review_Form_09_buoc6_khong_bat_dau_bang_0');
+      await shot(page, 'ProductReview_Form_09_buoc6_khong_bat_dau_bang_0');
     });
 
     // ---------- Expected chung: không lỗi hệ thống ----------
@@ -3532,15 +3517,15 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     });
 
     // ---------- Đính kèm số liệu ghi nhận ----------
-    await attachText('Review_Form_09_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
-    console.log('[Review_Form_09] Số liệu ghi nhận:', JSON.stringify(observed));
+    await attachText('ProductReview_Form_09_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
+    console.log('[ProductReview_Form_09] Số liệu ghi nhận:', JSON.stringify(observed));
 
     // Không gửi gì lên web: trả SĐT về giá trị hợp lệ rồi đóng popup
     await phoneInput.fill(PHONE_10).catch(() => {});
     await closeReviewModal(page);
   });
 
-  test('Review_Form_10: Kiểm tra thông tin điền sẵn có chỉnh sửa được không', async ({ page }) => {
+  test('ProductReview_Form_10: Kiểm tra thông tin điền sẵn có chỉnh sửa được không', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.setTimeout(150000);
     const SOFT = { timeout: 3000 };          // mỗi soft-assert chỉ chờ tối đa 3 giây
@@ -3598,8 +3583,8 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     const origName = await readField(f.nameInput);
     const origPhone = await readField(f.phoneInput);
     observed.banDau = { hoTen: origName, sdt: origPhone };
-    await attachText('Review_Form_10_thong_tin_dien_san', JSON.stringify(observed.banDau, null, 2));
-    await shot(page, 'Review_Form_10_thong_tin_dien_san');
+    await attachText('ProductReview_Form_10_thong_tin_dien_san', JSON.stringify(observed.banDau, null, 2));
+    await shot(page, 'ProductReview_Form_10_thong_tin_dien_san');
 
     await test.step('Điều kiện: thông tin điền sẵn khớp tài khoản', async () => {
       expect.soft(origName.value.toLowerCase(), `Họ tên điền sẵn phải khớp tài khoản (chứa "${TEST_NAME}")`).toContain(TEST_NAME.toLowerCase());
@@ -3621,8 +3606,8 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       nameChanged = afterName.value === NEW_NAME;
       phoneChanged = afterPhone.value === NEW_PHONE;
       observed.sauKhiSua = { hoTen: afterName, sdt: afterPhone, hoTenDoiDuoc: nameChanged, sdtDoiDuoc: phoneChanged };
-      console.log(`[Review_Form_10] Họ tên: ${origName.value} -> ${afterName.value} (${nameChanged ? 'sửa được' : 'KHÔNG sửa được'}); SĐT: ${origPhone.value} -> ${afterPhone.value} (${phoneChanged ? 'sửa được' : 'KHÔNG sửa được'})`);
-      await shot(page, 'Review_Form_10_sau_khi_sua');
+      console.log(`[ProductReview_Form_10] Họ tên: ${origName.value} -> ${afterName.value} (${nameChanged ? 'sửa được' : 'KHÔNG sửa được'}); SĐT: ${origPhone.value} -> ${afterPhone.value} (${phoneChanged ? 'sửa được' : 'KHÔNG sửa được'})`);
+      await shot(page, 'ProductReview_Form_10_sau_khi_sua');
     });
 
     // ---------- Expected 1: hành vi nhất quán (cho sửa -> ô nhận giá trị mới; không cho sửa -> chỉ đọc, giữ nguyên) ----------
@@ -3646,7 +3631,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       }
     });
 
-    note('rule-check', `[Review_Form_10] Họ tên điền sẵn ${origName.editable ? 'SỬA ĐƯỢC' : 'KHÔNG sửa được (chỉ đọc)'}; SĐT điền sẵn ${origPhone.editable ? 'SỬA ĐƯỢC' : 'KHÔNG sửa được (chỉ đọc)'} -> cập nhật Expected Output/Note trong Excel.`);
+    note('rule-check', `[ProductReview_Form_10] Họ tên điền sẵn ${origName.editable ? 'SỬA ĐƯỢC' : 'KHÔNG sửa được (chỉ đọc)'}; SĐT điền sẵn ${origPhone.editable ? 'SỬA ĐƯỢC' : 'KHÔNG sửa được (chỉ đọc)'} -> cập nhật Expected Output/Note trong Excel.`);
 
     // ---------- Đối chứng: giá trị mới hợp lệ thì form vẫn gửi được (nút Gửi bật), KHÔNG bấm ----------
     await test.step('Đối chứng: giá trị mới hợp lệ -> nút Gửi bật (không bấm gửi)', async () => {
@@ -3658,7 +3643,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       if (nameChanged || phoneChanged) {
         expect.soft(enabled, 'Họ tên/SĐT mới hợp lệ thì nút Gửi phải bật').toBe(true);
       }
-      await shot(page, 'Review_Form_10_doi_chung_nut_gui');
+      await shot(page, 'ProductReview_Form_10_doi_chung_nut_gui');
       await setAgree(modal, page, false);   // trả về chưa đồng ý trước khi đóng popup
     });
 
@@ -3678,7 +3663,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       observed.sauKhiTaiLai = { hoTen: reName.value, sdt: rePhone.value };
       expect.soft(reName.value, 'Sau khi tải lại, Họ tên điền sẵn phải là thông tin gốc của tài khoản (không giữ giá trị đã sửa)').toBe(origName.value);
       expect.soft(rePhone.value, 'Sau khi tải lại, SĐT điền sẵn phải là thông tin gốc của tài khoản (không giữ giá trị đã sửa)').toBe(origPhone.value);
-      await shot(page, 'Review_Form_10_sau_khi_tai_lai');
+      await shot(page, 'ProductReview_Form_10_sau_khi_tai_lai');
     });
 
     // ---------- Expected chung: không gửi gì, không lỗi ----------
@@ -3688,14 +3673,14 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     });
 
     // ---------- Đính kèm số liệu ghi nhận ----------
-    await attachText('Review_Form_10_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
-    console.log('[Review_Form_10] Số liệu ghi nhận:', JSON.stringify(observed));
+    await attachText('ProductReview_Form_10_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
+    console.log('[ProductReview_Form_10] Số liệu ghi nhận:', JSON.stringify(observed));
 
     // Không gửi gì lên web: chỉ đóng popup
     await closeReviewModal(page);
   });
 
-  test('Review_Form_11: Kiểm tra độ dài nội dung nhận xét', async ({ page }) => {
+  test('ProductReview_Form_11: Kiểm tra độ dài nội dung nhận xét', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.setTimeout(150000);
     const SOFT = { timeout: 3000 };          // mỗi soft-assert chỉ chờ tối đa 3 giây
@@ -3778,10 +3763,10 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await enter(TEXT_1);
       const r = await snapshot(TEXT_1);
       observed.buoc1_1kyTu = r;
-      console.log(`[Review_Form_11] 1 ký tự -> nút Gửi ${r.nutBat ? 'BẬT' : 'vô hiệu'}${r.boDem ? `, bộ đếm: ${r.boDem}` : ''}`);
+      console.log(`[ProductReview_Form_11] 1 ký tự -> nút Gửi ${r.nutBat ? 'BẬT' : 'vô hiệu'}${r.boDem ? `, bộ đếm: ${r.boDem}` : ''}`);
       expect.soft(r.giongHet, 'Ô nhận xét phải nhận đúng 1 ký tự đã nhập').toBe(true);
-      note('rule-check', `[Review_Form_11] Nhận xét 1 ký tự -> nút Gửi ${r.nutBat ? 'BẬT (không có giới hạn tối thiểu)' : 'vô hiệu (có giới hạn tối thiểu)'} -> cập nhật Expected Output/Note trong Excel.`);
-      await shot(page, 'Review_Form_11_buoc1_1_ky_tu');
+      note('rule-check', `[ProductReview_Form_11] Nhận xét 1 ký tự -> nút Gửi ${r.nutBat ? 'BẬT (không có giới hạn tối thiểu)' : 'vô hiệu (có giới hạn tối thiểu)'} -> cập nhật Expected Output/Note trong Excel.`);
+      await shot(page, 'ProductReview_Form_11_buoc1_1_ky_tu');
     });
 
     // ---------- Step 2 / Expected 2: nhập 20 ký tự -> chấp nhận, nút Gửi bật nếu đủ điều kiện khác ----------
@@ -3789,10 +3774,10 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await enter(TEXT_20);
       const r = await snapshot(TEXT_20);
       observed.buoc2_20kyTu = r;
-      console.log(`[Review_Form_11] 20 ký tự (thực tế ${r.thucTe}) -> nút Gửi ${r.nutBat ? 'BẬT' : 'vô hiệu'}`);
+      console.log(`[ProductReview_Form_11] 20 ký tự (thực tế ${r.thucTe}) -> nút Gửi ${r.nutBat ? 'BẬT' : 'vô hiệu'}`);
       expect.soft(r.giongHet, 'Ô nhận xét phải giữ nguyên nội dung 20 ký tự').toBe(true);
       expect.soft(r.nutBat, 'Đủ sao + Họ tên/SĐT + đồng ý + nhận xét 20 ký tự thì nút Gửi phải bật').toBe(true);
-      await shot(page, 'Review_Form_11_buoc2_20_ky_tu');
+      await shot(page, 'ProductReview_Form_11_buoc2_20_ky_tu');
     });
 
     // ---------- Step 3 / Expected 3: dán nội dung rất dài (5000 ký tự) ----------
@@ -3801,7 +3786,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       const r = await snapshot(TEXT_5000);
       const layout = await readLayout();
       observed.buoc3_dan5000 = { ...r, ...layout };
-      console.log(`[Review_Form_11] Dán ${TEXT_5000.length} ký tự -> nhận ${r.thucTe} ký tự (maxlength=${layout.maxlength}), nút Gửi ${r.nutBat ? 'BẬT' : 'vô hiệu'}${r.boDem ? `, bộ đếm: ${r.boDem}` : ''}`);
+      console.log(`[ProductReview_Form_11] Dán ${TEXT_5000.length} ký tự -> nhận ${r.thucTe} ký tự (maxlength=${layout.maxlength}), nút Gửi ${r.nutBat ? 'BẬT' : 'vô hiệu'}${r.boDem ? `, bộ đếm: ${r.boDem}` : ''}`);
 
       // Hoặc bị giới hạn tối đa (cắt bớt), hoặc nút Gửi bị vô hiệu (báo vượt)
       expect.soft(r.thucTe < TEXT_5000.length || !r.nutBat, `5000 ký tự phải bị giới hạn tối đa hoặc bị chặn gửi, thực tế nhận ${r.thucTe} ký tự và nút ${r.nutBat ? 'bật' : 'tắt'}`).toBe(true);
@@ -3813,10 +3798,10 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await expect.soft(submit, 'Nút [Gửi đánh giá] vẫn phải nhìn thấy được (không bị đẩy mất)').toBeVisible(SOFT);
 
       if (r.thucTe >= TEXT_5000.length && r.nutBat) {
-        note('defect-note', `[Review_Form_11] [Cần xác nhận] Nhận xét ${r.thucTe} ký tự được chấp nhận hoàn toàn, nút Gửi vẫn bật -> không có giới hạn tối đa. KHÔNG bấm gửi.`);
+        note('defect-note', `[ProductReview_Form_11] [Cần xác nhận] Nhận xét ${r.thucTe} ký tự được chấp nhận hoàn toàn, nút Gửi vẫn bật -> không có giới hạn tối đa. KHÔNG bấm gửi.`);
       }
-      note('rule-check', `[Review_Form_11] Giới hạn tối đa: ${layout.maxlength ? `maxlength=${layout.maxlength}` : 'không có thuộc tính maxlength'}; dán ${TEXT_5000.length} ký tự -> nhận ${r.thucTe}; bộ đếm ký tự: ${r.boDem || 'không có'}.`);
-      await shot(page, 'Review_Form_11_buoc3_dan_5000_ky_tu');
+      note('rule-check', `[ProductReview_Form_11] Giới hạn tối đa: ${layout.maxlength ? `maxlength=${layout.maxlength}` : 'không có thuộc tính maxlength'}; dán ${TEXT_5000.length} ký tự -> nhận ${r.thucTe}; bộ đếm ký tự: ${r.boDem || 'không có'}.`);
+      await shot(page, 'ProductReview_Form_11_buoc3_dan_5000_ky_tu');
     });
 
     // ---------- Bổ sung: gõ tay từng phím để xác định giới hạn khi gõ (maxlength chỉ chặn khi gõ, không chặn khi gán chuỗi) ----------
@@ -3824,8 +3809,8 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await enter(TEXT_5000.slice(0, TYPED_LEN), 'type');
       const r = await snapshot(TEXT_5000.slice(0, TYPED_LEN));
       observed.boSung_goTay = r;
-      console.log(`[Review_Form_11] Gõ ${TYPED_LEN} ký tự -> nhận ${r.thucTe} ký tự, nút Gửi ${r.nutBat ? 'BẬT' : 'vô hiệu'}${r.boDem ? `, bộ đếm: ${r.boDem}` : ''}`);
-      await shot(page, 'Review_Form_11_bo_sung_go_tay');
+      console.log(`[ProductReview_Form_11] Gõ ${TYPED_LEN} ký tự -> nhận ${r.thucTe} ký tự, nút Gửi ${r.nutBat ? 'BẬT' : 'vô hiệu'}${r.boDem ? `, bộ đếm: ${r.boDem}` : ''}`);
+      await shot(page, 'ProductReview_Form_11_bo_sung_go_tay');
     });
 
     // ---------- Expected chung: không lỗi hệ thống ----------
@@ -3834,8 +3819,8 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     });
 
     // ---------- Đính kèm số liệu ghi nhận ----------
-    await attachText('Review_Form_11_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
-    console.log('[Review_Form_11] Số liệu ghi nhận:', JSON.stringify(observed));
+    await attachText('ProductReview_Form_11_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
+    console.log('[ProductReview_Form_11] Số liệu ghi nhận:', JSON.stringify(observed));
 
     // Không gửi gì lên web: xóa nội dung, bỏ tick đồng ý rồi đóng popup
     await textarea.fill('').catch(() => {});
@@ -3843,7 +3828,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     await closeReviewModal(page);
   });
 
-  test('Review_Form_12: Kiểm tra nhập emoji, ký tự đặc biệt, nhiều dòng, HTML/script vào ô nhận xét', async ({ page }) => {
+  test('ProductReview_Form_12: Kiểm tra nhập emoji, ký tự đặc biệt, nhiều dòng, HTML/script vào ô nhận xét', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.setTimeout(150000);
     const SOFT = { timeout: 3000 };          // mỗi soft-assert chỉ chờ tối đa 3 giây
@@ -3925,7 +3910,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       expect.soft(val, 'Ô nhận xét phải giữ nguyên emoji và tiếng Việt có dấu').toBe(TEXT_EMOJI);
       expect.soft(/\uFFFD/.test(val), 'Emoji không được bị thay bằng ký tự lỗi �').toBe(false);
       expect.soft(Array.from(val).length, 'Số ký tự Unicode (mỗi emoji tính 1) phải khớp dữ liệu nhập').toBe(Array.from(TEXT_EMOJI).length);
-      await shot(page, 'Review_Form_12_buoc1a_emoji');
+      await shot(page, 'ProductReview_Form_12_buoc1a_emoji');
     });
 
     await test.step('Step 1b: Nhập ký tự đặc biệt', async () => {
@@ -3935,7 +3920,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       const val = await textarea.inputValue();
       observed.buoc1b_kyTuDacBiet = { nhap: TEXT_SPECIAL, thucTe: val, giongHet: val === TEXT_SPECIAL, nutBat: await isEnabled() };
       expect.soft(val, 'Ô nhận xét phải giữ nguyên các ký tự đặc biệt').toBe(TEXT_SPECIAL);
-      await shot(page, 'Review_Form_12_buoc1b_ky_tu_dac_biet');
+      await shot(page, 'ProductReview_Form_12_buoc1b_ky_tu_dac_biet');
     });
 
     // ---------- Step 2 / Expected 2: nhiều dòng (Enter xuống dòng) -> xuống dòng đúng ----------
@@ -3957,7 +3942,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       expect.soft(lines.length, 'Phải có đúng 3 dòng').toBe(3);
       await expect.soft(modal, 'Nhấn Enter trong ô nhận xét chỉ xuống dòng, popup không được đóng/gửi').toBeVisible(SOFT);
       expect.soft(postRequests, 'Nhấn Enter trong ô nhận xét không được gửi đánh giá').toEqual([]);
-      await shot(page, 'Review_Form_12_buoc2_nhieu_dong');
+      await shot(page, 'ProductReview_Form_12_buoc2_nhieu_dong');
     });
 
     // ---------- Step 3 / Expected 3: HTML/script -> nhận như văn bản, không thực thi, không popup ----------
@@ -3976,7 +3961,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       expect.soft(dialogs, `Không được hiện popup alert (script không được thực thi): ${dialogs.join(' | ')}`).toEqual([]);
       expect.soft(scriptsAfter, 'Không được có thẻ <script> mới bị chèn vào trang').toBe(scriptsBefore);
       expect.soft(renderedBold, 'Chuỗi <b>test</b> không được bị render thành chữ in đậm trong popup').toBe(0);
-      await shot(page, 'Review_Form_12_buoc3a_xss_alert');
+      await shot(page, 'ProductReview_Form_12_buoc3a_xss_alert');
     });
 
     await test.step('Step 3b: Đối chứng - payload dùng biến đánh dấu (script + onerror) để phát hiện thực thi không có alert', async () => {
@@ -3991,7 +3976,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       expect.soft(val, 'Ô nhận xét phải nhận chuỗi payload như văn bản thường').toBe(XSS_MARKER_PAYLOAD);
       expect.soft(marker, 'Payload không được thực thi (window.__xss phải còn null)').toBeNull();
       expect.soft(dialogs, 'Không được có hộp thoại nào xuất hiện').toEqual([]);
-      await shot(page, 'Review_Form_12_buoc3b_xss_marker');
+      await shot(page, 'ProductReview_Form_12_buoc3b_xss_marker');
     });
 
     // ---------- Expected chung: không lỗi hệ thống, không gửi gì ----------
@@ -4002,8 +3987,8 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     });
 
     // ---------- Đính kèm số liệu ghi nhận ----------
-    await attachText('Review_Form_12_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
-    console.log('[Review_Form_12] Số liệu ghi nhận:', JSON.stringify(observed));
+    await attachText('ProductReview_Form_12_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
+    console.log('[ProductReview_Form_12] Số liệu ghi nhận:', JSON.stringify(observed));
 
     // Không gửi gì lên web: xóa nội dung, bỏ tick đồng ý rồi đóng popup
     await textarea.fill('').catch(() => {});
@@ -4011,7 +3996,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     await closeReviewModal(page);
   });
 
-  test('Review_Form_13: Kiểm tra chọn ảnh hợp lệ (1 đến 3 ảnh) và xóa ảnh', async ({ page }) => {
+  test('ProductReview_Form_13: Kiểm tra chọn ảnh hợp lệ (1 đến 3 ảnh) và xóa ảnh', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.skip(
       ![IMG_1, IMG_2, IMG_3, IMG_4].every((p) => fs.existsSync(p)),
@@ -4078,7 +4063,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
         ]);
         await chooser.setFiles(files);
       } catch {
-        note('ux-note', '[Review_Form_13] Click [Gửi ảnh thực tế] không mở hộp thoại chọn tệp -> dùng setInputFiles trực tiếp trên input file.');
+        note('ux-note', '[ProductReview_Form_13] Click [Gửi ảnh thực tế] không mở hộp thoại chọn tệp -> dùng setInputFiles trực tiếp trên input file.');
         await fileInput.first().setInputFiles(files);
       }
       await page.waitForTimeout(1000);
@@ -4090,13 +4075,13 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await waitCount(1);
       const r = await readThumbs();
       observed.buoc1_1anh = r;
-      console.log(`[Review_Form_13] Sau khi chọn 1 ảnh: ${r.count} ảnh thu nhỏ (blob=${r.blob}, tăng thêm=${r.diff}), ${r.nutXoa} nút xóa`);
-      await attachText('Review_Form_13_html_popup_sau_1_anh', (await modal.evaluate((el) => el.outerHTML)).slice(0, 20000));
+      console.log(`[ProductReview_Form_13] Sau khi chọn 1 ảnh: ${r.count} ảnh thu nhỏ (blob=${r.blob}, tăng thêm=${r.diff}), ${r.nutXoa} nút xóa`);
+      await attachText('ProductReview_Form_13_html_popup_sau_1_anh', (await modal.evaluate((el) => el.outerHTML)).slice(0, 20000));
 
       expect.soft(r.count, 'Chọn 1 ảnh thì phải hiển thị đúng 1 ảnh thu nhỏ').toBe(1);
       expect.soft(r.nutXoa, 'Ảnh thu nhỏ phải kèm nút xóa').toBeGreaterThanOrEqual(1);
       if (r.blob > 0) expect.soft(r.loaded, 'Ảnh thu nhỏ phải tải/hiển thị được (không bị ảnh hỏng)').toBe(true);
-      await shot(page, 'Review_Form_13_buoc1_1_anh');
+      await shot(page, 'ProductReview_Form_13_buoc1_1_anh');
     });
 
     // ---------- Step 2 / Expected 2: chọn thêm đến đủ 3 ảnh -> hiển thị đủ 3 ảnh ----------
@@ -4110,16 +4095,16 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await waitCount(3);
       const r3 = await readThumbs();
       observed.buoc2_3anh = r3;
-      console.log(`[Review_Form_13] Sau khi chọn thêm: 2 ảnh -> ${r2.count}; 3 ảnh -> ${r3.count} (nút xóa: ${r3.nutXoa})`);
+      console.log(`[ProductReview_Form_13] Sau khi chọn thêm: 2 ảnh -> ${r2.count}; 3 ảnh -> ${r3.count} (nút xóa: ${r3.nutXoa})`);
 
       if (r2.count === 1) {
-        note('defect-note', '[Review_Form_13] [Cần xác nhận] Chọn thêm ảnh thứ 2 nhưng vẫn chỉ có 1 ảnh -> web có thể THAY THẾ ảnh cũ thay vì thêm vào danh sách.');
+        note('defect-note', '[ProductReview_Form_13] [Cần xác nhận] Chọn thêm ảnh thứ 2 nhưng vẫn chỉ có 1 ảnh -> web có thể THAY THẾ ảnh cũ thay vì thêm vào danh sách.');
       }
       expect.soft(r2.count, 'Chọn thêm ảnh thứ 2 thì phải có 2 ảnh').toBe(2);
       expect.soft(r3.count, 'Chọn đủ 3 ảnh thì phải hiển thị đủ 3 ảnh').toBe(3);
       expect.soft(r3.nutXoa, 'Mỗi ảnh thu nhỏ phải có nút xóa').toBeGreaterThanOrEqual(r3.count);
       if (r3.blob > 0) expect.soft(r3.loaded, 'Cả 3 ảnh thu nhỏ phải hiển thị được').toBe(true);
-      await shot(page, 'Review_Form_13_buoc2_3_anh');
+      await shot(page, 'ProductReview_Form_13_buoc2_3_anh');
     });
 
     // ---------- Step 3 / Expected 3: xóa 1 ảnh -> ảnh bị xóa, còn 2 ảnh; có thể chọn thêm ảnh khác ----------
@@ -4129,13 +4114,13 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await waitCount(before.count - 1);
       const after = await readThumbs();
       observed.buoc3a_sauKhiXoa = after;
-      console.log(`[Review_Form_13] Sau khi xóa 1 ảnh: ${before.count} -> ${after.count}`);
+      console.log(`[ProductReview_Form_13] Sau khi xóa 1 ảnh: ${before.count} -> ${after.count}`);
 
       expect.soft(after.count, 'Sau khi xóa 1 ảnh thì chỉ còn 2 ảnh').toBe(2);
       if (before.srcs.length === 3 && after.srcs.length === 2) {
         expect.soft(after.srcs.includes(before.srcs[0]), 'Ảnh bị xóa (ảnh đầu tiên) không được còn trong danh sách').toBe(false);
       }
-      await shot(page, 'Review_Form_13_buoc3a_sau_khi_xoa');
+      await shot(page, 'ProductReview_Form_13_buoc3a_sau_khi_xoa');
     });
 
     await test.step('Step 3b: Sau khi xóa vẫn chọn thêm được ảnh khác', async () => {
@@ -4143,9 +4128,9 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await waitCount(3);
       const r = await readThumbs();
       observed.buoc3b_chonThem = r;
-      console.log(`[Review_Form_13] Sau khi chọn thêm ảnh khác: ${r.count} ảnh`);
+      console.log(`[ProductReview_Form_13] Sau khi chọn thêm ảnh khác: ${r.count} ảnh`);
       expect.soft(r.count, 'Sau khi xóa còn 2 ảnh thì chọn thêm 1 ảnh khác phải lên lại 3 ảnh').toBe(3);
-      await shot(page, 'Review_Form_13_buoc3b_chon_them');
+      await shot(page, 'ProductReview_Form_13_buoc3b_chon_them');
     });
 
     // ---------- Expected chung: không lỗi hệ thống, không gửi gì ----------
@@ -4154,18 +4139,18 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       expect.soft(pageErrors, `Trang không được phát sinh lỗi JavaScript: ${pageErrors.join(' | ')}`).toHaveLength(0);
       expect.soft(postRequests, 'Test không được gửi đánh giá lên server').toEqual([]);
       observed.soRequestTaiAnhLenServer = uploadRequests.length;
-      note('data-note', `[Review_Form_13] Web tải ảnh lên server ngay khi chọn (POST /Upload/ProductRatings x${uploadRequests.length}) dù chưa gửi đánh giá.`);
+      note('data-note', `[ProductReview_Form_13] Web tải ảnh lên server ngay khi chọn (POST /Upload/ProductRatings x${uploadRequests.length}) dù chưa gửi đánh giá.`);
     });
 
     // ---------- Đính kèm số liệu ghi nhận ----------
-    await attachText('Review_Form_13_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
-    console.log('[Review_Form_13] Số liệu ghi nhận:', JSON.stringify(observed));
+    await attachText('ProductReview_Form_13_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
+    console.log('[ProductReview_Form_13] Số liệu ghi nhận:', JSON.stringify(observed));
 
     // Không gửi gì lên web: chỉ đóng popup (ảnh chỉ nằm trong bộ nhớ trình duyệt, bị hủy khi đóng)
     await closeReviewModal(page);
   });
 
-  test('Review_Form_14: Kiểm tra giới hạn tối đa 3 ảnh', async ({ page }) => {
+  test('ProductReview_Form_14: Kiểm tra giới hạn tối đa 3 ảnh', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.skip(
       ![IMG_1, IMG_2, IMG_3, IMG_4].every((p) => fs.existsSync(p)),
@@ -4280,7 +4265,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       const t = await ctx.readThumbs();
       observed.truocKhiThem = t;
       expect(t.count, 'Điều kiện: phải đang có đúng 3 ảnh trước khi chọn thêm ảnh thứ 4').toBe(3);
-      await shot(page, 'Review_Form_14_buoc1_da_co_3_anh');
+      await shot(page, 'ProductReview_Form_14_buoc1_da_co_3_anh');
     });
 
     await test.step('Step 1: Đã chọn 3 ảnh, chọn thêm ảnh thứ 4 -> không nhận, có thông báo giới hạn tối đa 3 ảnh', async () => {
@@ -4305,21 +4290,21 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
         mowDuocHopThoaiChonTep: r.ok, loiKhiChon: r.error,
         soAnhSau: t.count, thongBaoMoi: newMessages, hopThoai: [...dialogs], soRequestTaiAnhChoAnhThu4: uploadsForFourth,
       };
-      console.log(`[Review_Form_14] Chọn ảnh thứ 4 -> ${t.count} ảnh; chặn từ giao diện: ${blockedByUi}; thông báo mới: ${JSON.stringify(newMessages)}; alert: ${JSON.stringify(dialogs)}; upload thêm: ${uploadsForFourth}`);
+      console.log(`[ProductReview_Form_14] Chọn ảnh thứ 4 -> ${t.count} ảnh; chặn từ giao diện: ${blockedByUi}; thông báo mới: ${JSON.stringify(newMessages)}; alert: ${JSON.stringify(dialogs)}; upload thêm: ${uploadsForFourth}`);
 
       expect.soft(t.count, 'Đã có 3 ảnh thì không được nhận ảnh thứ 4 (vẫn chỉ 3 ảnh)').toBe(3);
       const hasMessage = newMessages.length > 0 || dialogs.length > 0;
       expect.soft(hasMessage || blockedByUi, 'Phải có thông báo giới hạn tối đa 3 ảnh (hoặc chặn ngay từ giao diện)').toBe(true);
       if (!hasMessage && !blockedByUi) {
-        note('defect-note', '[Review_Form_14] Chọn ảnh thứ 4 bị bỏ qua im lặng: không có thông báo giới hạn tối đa 3 ảnh.');
+        note('defect-note', '[ProductReview_Form_14] Chọn ảnh thứ 4 bị bỏ qua im lặng: không có thông báo giới hạn tối đa 3 ảnh.');
       }
       if (blockedByUi && !hasMessage) {
-        note('ux-note', '[Review_Form_14] Khi đã đủ 3 ảnh, giao diện chặn chọn thêm (liên kết ẩn/vô hiệu hoặc không mở hộp thoại) nhưng không có thông báo.');
+        note('ux-note', '[ProductReview_Form_14] Khi đã đủ 3 ảnh, giao diện chặn chọn thêm (liên kết ẩn/vô hiệu hoặc không mở hộp thoại) nhưng không có thông báo.');
       }
       if (uploadsForFourth > 0) {
-        note('data-note', `[Review_Form_14] Ảnh thứ 4 vẫn bị tải lên server (${uploadsForFourth} request /Upload/ProductRatings) dù không được nhận vào danh sách.`);
+        note('data-note', `[ProductReview_Form_14] Ảnh thứ 4 vẫn bị tải lên server (${uploadsForFourth} request /Upload/ProductRatings) dù không được nhận vào danh sách.`);
       }
-      await shot(page, 'Review_Form_14_buoc1_sau_khi_chon_anh_thu_4');
+      await shot(page, 'ProductReview_Form_14_buoc1_sau_khi_chon_anh_thu_4');
     });
 
     await closeReviewModal(page);
@@ -4347,23 +4332,23 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
         soAnhSau: t.count, thongBaoMoi: newMessages, hopThoai: [...dialogs],
         soRequestTaiAnh: uploadRequests.length - uploadsBefore, ...layout,
       };
-      console.log(`[Review_Form_14] Chọn cùng lúc 4 ảnh -> ${t.count} ảnh; chọn được: ${r.ok}${r.error ? ` (${r.error})` : ''}; thông báo mới: ${JSON.stringify(newMessages)}; alert: ${JSON.stringify(dialogs)}`);
+      console.log(`[ProductReview_Form_14] Chọn cùng lúc 4 ảnh -> ${t.count} ảnh; chọn được: ${r.ok}${r.error ? ` (${r.error})` : ''}; thông báo mới: ${JSON.stringify(newMessages)}; alert: ${JSON.stringify(dialogs)}`);
 
       if (nonMultiple) {
-        note('rule-check', '[Review_Form_14] Hộp thoại chọn tệp CHỈ cho chọn 1 ảnh mỗi lần (input không có multiple) -> không thể chọn cùng lúc 4 ảnh; giới hạn được đảm bảo từ giao diện.');
+        note('rule-check', '[ProductReview_Form_14] Hộp thoại chọn tệp CHỈ cho chọn 1 ảnh mỗi lần (input không có multiple) -> không thể chọn cùng lúc 4 ảnh; giới hạn được đảm bảo từ giao diện.');
       } else {
         expect.soft(t.count, 'Chọn cùng lúc 4 ảnh thì chỉ được nhận tối đa 3 ảnh (hoặc báo lỗi)').toBeLessThanOrEqual(3);
         if (t.count > 3) {
-          note('defect-note', `[Review_Form_14] Chọn cùng lúc 4 ảnh nhưng web nhận ${t.count} ảnh -> vượt giới hạn tối đa 3 ảnh.`);
+          note('defect-note', `[ProductReview_Form_14] Chọn cùng lúc 4 ảnh nhưng web nhận ${t.count} ảnh -> vượt giới hạn tối đa 3 ảnh.`);
         }
         if (t.count === 3 && newMessages.length === 0 && dialogs.length === 0) {
-          note('ux-note', '[Review_Form_14] Chọn 4 ảnh cùng lúc: chỉ nhận 3 ảnh nhưng không có thông báo cho người dùng.');
+          note('ux-note', '[ProductReview_Form_14] Chọn 4 ảnh cùng lúc: chỉ nhận 3 ảnh nhưng không có thông báo cho người dùng.');
         }
       }
       // Không lỗi giao diện
       expect.soft(layout.modalOverflowX, 'Popup không được tràn ngang sau khi chọn ảnh').toBe(false);
       await expect.soft(ctx.modal, 'Popup vẫn phải hiển thị').toBeVisible(SOFT);
-      await shot(page, 'Review_Form_14_buoc2_chon_4_anh_cung_luc');
+      await shot(page, 'ProductReview_Form_14_buoc2_chon_4_anh_cung_luc');
     });
 
     // ---------- Expected chung: không lỗi hệ thống, không gửi đánh giá ----------
@@ -4371,18 +4356,18 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       expect.soft(pageErrors, `Trang không được phát sinh lỗi JavaScript: ${pageErrors.join(' | ')}`).toHaveLength(0);
       expect.soft(postRequests, 'Test không được gửi đánh giá lên server').toEqual([]);
       observed.tongSoRequestTaiAnhLenServer = uploadRequests.length;
-      note('data-note', `[Review_Form_14] Web tải ảnh lên server ngay khi chọn (POST /Upload/ProductRatings x${uploadRequests.length}) dù chưa gửi đánh giá.`);
+      note('data-note', `[ProductReview_Form_14] Web tải ảnh lên server ngay khi chọn (POST /Upload/ProductRatings x${uploadRequests.length}) dù chưa gửi đánh giá.`);
     });
 
     // ---------- Đính kèm số liệu ghi nhận ----------
-    await attachText('Review_Form_14_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
-    console.log('[Review_Form_14] Số liệu ghi nhận:', JSON.stringify(observed));
+    await attachText('ProductReview_Form_14_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
+    console.log('[ProductReview_Form_14] Số liệu ghi nhận:', JSON.stringify(observed));
 
     // Không gửi gì lên web: chỉ đóng popup
     await closeReviewModal(page);
   });
 
-  test('Review_Form_15: Kiểm tra chọn tệp không phải ảnh hoặc ảnh quá nặng', async ({ page }) => {
+  test('ProductReview_Form_15: Kiểm tra chọn tệp không phải ảnh hoặc ảnh quá nặng', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.skip(
       ![FILE_TXT, FILE_FAKE_JPG, FILE_HEAVY_10MB].every((p) => fs.existsSync(p)),
@@ -4530,8 +4515,8 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
         coThongBao: newMessages.length > 0 || dialogs.length > 0,
       };
       observed[key] = result;
-      console.log(`[Review_Form_15] ${key}: ${JSON.stringify(result)}`);
-      await shot(page, `Review_Form_15_${key}`);
+      console.log(`[ProductReview_Form_15] ${key}: ${JSON.stringify(result)}`);
+      await shot(page, `ProductReview_Form_15_${key}`);
       return { ctx, result };
     };
 
@@ -4545,10 +4530,10 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
         expect.soft(r.coThongBao || !r.chonDuoc, 'Phải báo sai định dạng (hoặc chặn ngay từ giao diện)').toBe(true);
         expect.soft(r.trangPhanHoi, 'Trình duyệt không được bị treo').toBe(true);
         if (r.soAnhThuNho === 0 && !r.coThongBao && r.chonDuoc) {
-          note('ux-note', `[Review_Form_15] Chọn tệp ${key}: bị bỏ qua im lặng, không có thông báo sai định dạng.`);
+          note('ux-note', `[ProductReview_Form_15] Chọn tệp ${key}: bị bỏ qua im lặng, không có thông báo sai định dạng.`);
         }
         if (r.soRequestTaiLen > 0) {
-          note('data-note', `[Review_Form_15] Tệp ${key} vẫn bị gửi lên server (${r.soRequestTaiLen} request, trạng thái ${JSON.stringify(r.trangThaiTaiLen)}).`);
+          note('data-note', `[ProductReview_Form_15] Tệp ${key} vẫn bị gửi lên server (${r.soRequestTaiLen} request, trạng thái ${JSON.stringify(r.trangThaiTaiLen)}).`);
         }
       });
     }
@@ -4562,10 +4547,10 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       expect.soft(r.soAnhThuNho === 0 || r.coThongBao, 'Tệp giả ảnh phải bị từ chối hoặc có báo lỗi').toBe(true);
       expect.soft(r.trangPhanHoi, 'Trình duyệt không được bị treo').toBe(true);
       if (r.soAnhThuNho > 0) {
-        note('defect-note', `[Review_Form_15] Tệp giả ảnh (.jpg không phải ảnh) được nhận vào danh sách (${r.soAnhThuNho} ảnh, ${r.soAnhHong} ảnh hỏng) -> web chỉ kiểm tra đuôi tệp.`);
+        note('defect-note', `[ProductReview_Form_15] Tệp giả ảnh (.jpg không phải ảnh) được nhận vào danh sách (${r.soAnhThuNho} ảnh, ${r.soAnhHong} ảnh hỏng) -> web chỉ kiểm tra đuôi tệp.`);
       }
       if (r.soRequestTaiLen > 0) {
-        note('data-note', `[Review_Form_15] Tệp giả ảnh vẫn bị gửi lên server (trạng thái ${JSON.stringify(r.trangThaiTaiLen)}).`);
+        note('data-note', `[ProductReview_Form_15] Tệp giả ảnh vẫn bị gửi lên server (trạng thái ${JSON.stringify(r.trangThaiTaiLen)}).`);
       }
     });
 
@@ -4581,9 +4566,9 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       expect.soft(r.coThongBao || processed || !r.chonDuoc, 'Ảnh >= 10MB phải bị báo vượt dung lượng hoặc được xử lý (hiển thị ảnh bình thường)').toBe(true);
       expect.soft(r.trangPhanHoi, 'Trình duyệt không được bị treo khi chọn ảnh nặng').toBe(true);
       expect.soft(r.modalOverflowX, 'Popup không được tràn ngang').toBe(false);
-      note('rule-check', `[Review_Form_15] Ảnh ${r.kichThuocMB}MB: ${r.coThongBao ? `có thông báo ${JSON.stringify(r.thongBaoMoi)}` : processed ? 'được nhận và xử lý bình thường' : 'bị bỏ qua/không hiển thị'}; tải lên server: ${r.soRequestTaiLen} request, trạng thái ${JSON.stringify(r.trangThaiTaiLen)}.`);
+      note('rule-check', `[ProductReview_Form_15] Ảnh ${r.kichThuocMB}MB: ${r.coThongBao ? `có thông báo ${JSON.stringify(r.thongBaoMoi)}` : processed ? 'được nhận và xử lý bình thường' : 'bị bỏ qua/không hiển thị'}; tải lên server: ${r.soRequestTaiLen} request, trạng thái ${JSON.stringify(r.trangThaiTaiLen)}.`);
       if (!r.coThongBao && !processed) {
-        note('defect-note', `[Review_Form_15] Ảnh ${r.kichThuocMB}MB không được nhận cũng không có thông báo vượt dung lượng.`);
+        note('defect-note', `[ProductReview_Form_15] Ảnh ${r.kichThuocMB}MB không được nhận cũng không có thông báo vượt dung lượng.`);
       }
     });
 
@@ -4602,13 +4587,13 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
         if (real) {
           const accepted = r.soAnhThuNho >= 1 && r.soAnhHong === 0;
           expect.soft(accepted || r.coThongBao, `Ảnh ${label} phải được nhận hoặc có thông báo rõ định dạng được hỗ trợ`).toBe(true);
-          note('rule-check', `[Review_Form_15] Định dạng ${label}: ${accepted ? 'được NHẬN' : r.coThongBao ? `bị TỪ CHỐI kèm thông báo ${JSON.stringify(r.thongBaoMoi)}` : 'bị bỏ qua im lặng'}.`);
+          note('rule-check', `[ProductReview_Form_15] Định dạng ${label}: ${accepted ? 'được NHẬN' : r.coThongBao ? `bị TỪ CHỐI kèm thông báo ${JSON.stringify(r.thongBaoMoi)}` : 'bị bỏ qua im lặng'}.`);
         } else {
           // HEIC chỉ để ghi nhận: không tạo được ảnh HEIC thật nên không kết luận đúng/sai
-          note('rule-check', `[Review_Form_15] Đuôi .heic (tệp mô phỏng): ${r.soAnhThuNho >= 1 ? 'được nhận vào danh sách' : r.coThongBao ? `bị từ chối: ${JSON.stringify(r.thongBaoMoi)}` : 'bị bỏ qua'}; cần thử bằng ảnh HEIC thật để kết luận.`);
+          note('rule-check', `[ProductReview_Form_15] Đuôi .heic (tệp mô phỏng): ${r.soAnhThuNho >= 1 ? 'được nhận vào danh sách' : r.coThongBao ? `bị từ chối: ${JSON.stringify(r.thongBaoMoi)}` : 'bị bỏ qua'}; cần thử bằng ảnh HEIC thật để kết luận.`);
         }
         if (r.soAnhHong > 0) {
-          note('defect-note', `[Review_Form_15] Ảnh ${label} được nhận nhưng hiển thị ảnh thu nhỏ bị hỏng (${r.soAnhHong}).`);
+          note('defect-note', `[ProductReview_Form_15] Ảnh ${label} được nhận nhưng hiển thị ảnh thu nhỏ bị hỏng (${r.soAnhHong}).`);
         }
       });
     }
@@ -4618,18 +4603,18 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       expect.soft(pageErrors, `Trang không được phát sinh lỗi JavaScript: ${pageErrors.join(' | ')}`).toHaveLength(0);
       expect.soft(postRequests, 'Test không được gửi đánh giá lên server').toEqual([]);
       observed.tongSoRequestTaiLenServer = uploadRequests.length;
-      note('data-note', `[Review_Form_15] ${ABORT_UPLOAD ? 'Đã chặn request tải tệp (ABORT_UPLOAD=true)' : `Web tải tệp lên server ngay khi chọn: ${uploadRequests.length} request /Upload/ProductRatings, trạng thái ${JSON.stringify(uploadStatuses)}`}.`);
+      note('data-note', `[ProductReview_Form_15] ${ABORT_UPLOAD ? 'Đã chặn request tải tệp (ABORT_UPLOAD=true)' : `Web tải tệp lên server ngay khi chọn: ${uploadRequests.length} request /Upload/ProductRatings, trạng thái ${JSON.stringify(uploadStatuses)}`}.`);
     });
 
     // ---------- Đính kèm số liệu ghi nhận ----------
-    await attachText('Review_Form_15_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
-    console.log('[Review_Form_15] Số liệu ghi nhận:', JSON.stringify(observed));
+    await attachText('ProductReview_Form_15_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
+    console.log('[ProductReview_Form_15] Số liệu ghi nhận:', JSON.stringify(observed));
 
     // Không gửi gì lên web: chỉ đóng popup
     await closeReviewModal(page);
   });
 
-  test('Review_Form_16: Kiểm tra các liên kết [Chính sách dữ liệu cá nhân], [Quy định đánh giá], [Chính sách bảo mật thông tin]', async ({ page }) => {
+  test('ProductReview_Form_16: Kiểm tra các liên kết [Chính sách dữ liệu cá nhân], [Quy định đánh giá], [Chính sách bảo mật thông tin]', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.setTimeout(300000);
     page.setDefaultTimeout(15000);
@@ -4726,12 +4711,12 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
           const h1 = ((await dest.locator('h1').first().innerText().catch(() => '')) || '').trim();
           const is404 = /\b404\b|không tìm thấy|trang không tồn tại|page not found/i.test(`${title}\n${bodyText.slice(0, 400)}`);
           destInfo = { url, title, h1, doDaiNoiDung: bodyText.length, is404, khopNoiDung: L.content.test(`${title}\n${h1}\n${bodyText.slice(0, 2000)}`), urlChuaSlug: url.includes(L.slug) };
-          console.log(`[Review_Form_16] ${L.key}: trang đích (${mode}) = ${url}`);
+          console.log(`[ProductReview_Form_16] ${L.key}: trang đích (${mode}) = ${url}`);
           const destShot = await dest.screenshot({ fullPage: false, timeout: 10000, animations: 'disabled' }).catch(() => null);
           if (destShot) {
-            await test.info().attach(`Review_Form_16_${L.key}_trang_dich`, { body: destShot, contentType: 'image/png' });
+            await test.info().attach(`ProductReview_Form_16_${L.key}_trang_dich`, { body: destShot, contentType: 'image/png' });
           } else {
-            note('ux-note', `[Review_Form_16] [${L.label}] không chụp được ảnh trang đích trong 10 giây (trang đích tải chậm hoặc treo): ${url}`);
+            note('ux-note', `[ProductReview_Form_16] [${L.label}] không chụp được ảnh trang đích trong 10 giây (trang đích tải chậm hoặc treo): ${url}`);
           }
         }
 
@@ -4755,7 +4740,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
         }
 
         observed[L.key] = { href, target, linkText, apiStatus, mode, formBefore, formAfter, modalStillOpen, formSauKhiQuayLai, ...destInfo };
-        console.log(`[Review_Form_16] ${L.key}: ${JSON.stringify(observed[L.key])}`);
+        console.log(`[ProductReview_Form_16] ${L.key}: ${JSON.stringify(observed[L.key])}`);
 
         // ---------- Expected ----------
         expect.soft(linkText.length, `Liên kết [${L.label}] phải có chữ hiển thị`).toBeGreaterThan(0);
@@ -4763,7 +4748,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
         expect.soft(apiStatus, `Địa chỉ ${absUrl} không được lỗi kết nối`).toBeGreaterThan(0);
         expect.soft(mode, `Click [${L.label}] phải mở ra trang chính sách (tab mới hoặc cùng tab)`).not.toBe('khong_mo_trang');
         if (dest) {
-          if (!destInfo.urlChuaSlug) note('rule-check', `[Review_Form_16] [${L.label}] địa chỉ trang đích "${destInfo.url}" không chứa "${L.slug}" (slug dự đoán, đối chiếu với DOM thật).`);
+          if (!destInfo.urlChuaSlug) note('rule-check', `[ProductReview_Form_16] [${L.label}] địa chỉ trang đích "${destInfo.url}" không chứa "${L.slug}" (slug dự đoán, đối chiếu với DOM thật).`);
           expect.soft(destInfo.is404, `Trang [${L.label}] không được là trang 404/không tìm thấy`).toBe(false);
           expect.soft(destInfo.khopNoiDung, `Nội dung trang phải liên quan đến [${L.label}] (tiêu đề: "${destInfo.title}", h1: "${destInfo.h1}")`).toBe(true);
           expect.soft(destInfo.doDaiNoiDung as number, 'Trang đích không được trống').toBeGreaterThan(200);
@@ -4772,13 +4757,13 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
           expect.soft(modalStillOpen, 'Mở tab mới thì popup đánh giá ở trang gốc phải còn mở').toBe(true);
           expect.soft(formAfter, 'Mở tab mới thì dữ liệu form đã nhập phải được giữ nguyên').toEqual(formBefore);
         }
-        note('rule-check', `[Review_Form_16] [${L.label}]: ${mode === 'tab_moi' ? 'mở TAB MỚI (form giữ nguyên)' : mode === 'cung_tab' ? 'chuyển TRONG CÙNG TAB (rời khỏi trang sản phẩm)' : 'KHÔNG mở trang nào'}; target="${target ?? ''}"; trang đích: ${destInfo.url ?? '-'}.`);
+        note('rule-check', `[ProductReview_Form_16] [${L.label}]: ${mode === 'tab_moi' ? 'mở TAB MỚI (form giữ nguyên)' : mode === 'cung_tab' ? 'chuyển TRONG CÙNG TAB (rời khỏi trang sản phẩm)' : 'KHÔNG mở trang nào'}; target="${target ?? ''}"; trang đích: ${destInfo.url ?? '-'}.`);
         if (mode === 'cung_tab') {
-          note('ux-note', `[Review_Form_16] [${L.label}] mở trong cùng tab: người dùng rời trang sản phẩm khi đang nhập đánh giá, sau khi quay lại: ${JSON.stringify(formSauKhiQuayLai)}.`);
+          note('ux-note', `[ProductReview_Form_16] [${L.label}] mở trong cùng tab: người dùng rời trang sản phẩm khi đang nhập đánh giá, sau khi quay lại: ${JSON.stringify(formSauKhiQuayLai)}.`);
         }
-        await shot(page, `Review_Form_16_${L.key}_trang_goc`);
+        await shot(page, `ProductReview_Form_16_${L.key}_trang_goc`);
 
-        console.log(`[Review_Form_16] ${L.key}: xong sau ${Math.round((Date.now() - t0) / 1000)} giây`);
+        console.log(`[ProductReview_Form_16] ${L.key}: xong sau ${Math.round((Date.now() - t0) / 1000)} giây`);
 
         if (newTab) await newTab.close().catch(() => {});
       });
@@ -4791,14 +4776,14 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     });
 
     // ---------- Đính kèm số liệu ghi nhận ----------
-    await attachText('Review_Form_16_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
-    console.log('[Review_Form_16] Số liệu ghi nhận:', JSON.stringify(observed));
+    await attachText('ProductReview_Form_16_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
+    console.log('[ProductReview_Form_16] Số liệu ghi nhận:', JSON.stringify(observed));
 
     // Không gửi gì lên web: chỉ đóng popup (nếu còn mở)
     await closeReviewModal(page);
   });
 
-  test('Review_Form_17: Kiểm tra đóng popup đang nhập dở', async ({ page }) => {
+  test('ProductReview_Form_17: Kiểm tra đóng popup đang nhập dở', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.setTimeout(240000);
     page.setDefaultTimeout(15000);           // mọi thao tác/chờ không tự đặt timeout đều tối đa 15 giây (tránh treo vô hạn)
@@ -4908,7 +4893,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await fillForm(modal, COMMENT);
       const before = await readState(modal);
       observed.buoc1_truocKhiDong = before;
-      await shot(page, 'Review_Form_17_buoc1_truoc_khi_dong');
+      await shot(page, 'ProductReview_Form_17_buoc1_truoc_khi_dong');
 
       const baseline = new Set(await readLines());
       dialogs.length = 0;
@@ -4930,13 +4915,13 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       }
       const openFinal = await isOpen();
       observed.buoc1_dongBangX = { cachClick: how, conMoNgaySauKhiClick: openRightAfter, loiNhacXacNhan: messages, hopThoaiGoc: [...dialogs], daBamXacNhan: confirmClicked, conMoCuoiCung: openFinal };
-      console.log(`[Review_Form_17] Click ✕ (${how}): còn mở ngay sau đó=${openRightAfter}; lời nhắc=${JSON.stringify(messages)}; hộp thoại=${JSON.stringify(dialogs)}; đã bấm xác nhận=${confirmClicked}; còn mở cuối cùng=${openFinal}`);
+      console.log(`[ProductReview_Form_17] Click ✕ (${how}): còn mở ngay sau đó=${openRightAfter}; lời nhắc=${JSON.stringify(messages)}; hộp thoại=${JSON.stringify(dialogs)}; đã bấm xác nhận=${confirmClicked}; còn mở cuối cùng=${openFinal}`);
 
       expect.soft(how, 'Phải có nút ✕ để đóng popup').not.toBe('khong_thay_nut_x');
       expect.soft(openFinal, 'Click ✕ thì popup phải đóng (kể cả khi có hỏi xác nhận)').toBe(false);
       expect.soft(postRequests, 'Đóng popup không được tạo đánh giá').toEqual([]);
-      note('rule-check', `[Review_Form_17] Click ✕ khi đang nhập dở: ${openRightAfter ? `popup KHÔNG đóng ngay${messages.length ? ` (có lời nhắc: ${JSON.stringify(messages)})` : ' và không có lời nhắc nào'}` : 'popup đóng NGAY, không hỏi xác nhận'}.`);
-      await shot(page, 'Review_Form_17_buoc1_sau_khi_dong');
+      note('rule-check', `[ProductReview_Form_17] Click ✕ khi đang nhập dở: ${openRightAfter ? `popup KHÔNG đóng ngay${messages.length ? ` (có lời nhắc: ${JSON.stringify(messages)})` : ' và không có lời nhắc nào'}` : 'popup đóng NGAY, không hỏi xác nhận'}.`);
+      await shot(page, 'ProductReview_Form_17_buoc1_sau_khi_dong');
     });
 
     // Nếu popup vẫn còn mở thì đóng bằng hàm dùng chung để các bước sau bắt đầu từ trạng thái sạch
@@ -4953,12 +4938,12 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       const trong = st.nhanXet === '';
       const giuNhap = st.nhanXet === COMMENT;
       observed.buoc2_moLai = { ...st, formTrong: trong, giuBanNhap: giuNhap };
-      console.log(`[Review_Form_17] Mở lại popup: nhận xét="${st.nhanXet}", form mở rộng=${st.formDaMoRong} -> ${giuNhap ? 'GIỮ bản nháp' : trong ? 'form TRỐNG' : 'nội dung LẠ'}`);
+      console.log(`[ProductReview_Form_17] Mở lại popup: nhận xét="${st.nhanXet}", form mở rộng=${st.formDaMoRong} -> ${giuNhap ? 'GIỮ bản nháp' : trong ? 'form TRỐNG' : 'nội dung LẠ'}`);
 
       // Chấp nhận cả 2 thiết kế (form trống / giữ bản nháp); không chấp nhận nội dung lạ
       expect.soft(trong || giuNhap, `Mở lại popup thì form phải trống hoặc giữ đúng bản nháp, thực tế nhận xét: "${st.nhanXet}"`).toBe(true);
-      note('rule-check', `[Review_Form_17] Mở lại sau khi đóng bằng ✕: ${giuNhap ? 'GIỮ bản nháp (nhận xét còn nguyên)' : trong ? 'form TRỐNG (không lưu bản nháp)' : 'nội dung không xác định'}; Họ tên="${st.hoTen}", SĐT="${st.sdt}".`);
-      await shot(page, 'Review_Form_17_buoc2_mo_lai');
+      note('rule-check', `[ProductReview_Form_17] Mở lại sau khi đóng bằng ✕: ${giuNhap ? 'GIỮ bản nháp (nhận xét còn nguyên)' : trong ? 'form TRỐNG (không lưu bản nháp)' : 'nội dung không xác định'}; Họ tên="${st.hoTen}", SĐT="${st.sdt}".`);
+      await shot(page, 'ProductReview_Form_17_buoc2_mo_lai');
     });
 
     // ============================================================================
@@ -4970,10 +4955,10 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await page.waitForTimeout(1000);
       const escCloses = !(await isOpen());
       observed.buoc3a_esc = { popupDongBangEsc: escCloses, hopThoaiGoc: [...dialogs] };
-      console.log(`[Review_Form_17] Nhấn Esc -> popup ${escCloses ? 'ĐÓNG' : 'vẫn MỞ'}`);
-      note('rule-check', `[Review_Form_17] Phím Esc: popup ${escCloses ? 'ĐÓNG' : 'KHÔNG đóng'} (Excel: "nếu hỗ trợ").`);
+      console.log(`[ProductReview_Form_17] Nhấn Esc -> popup ${escCloses ? 'ĐÓNG' : 'vẫn MỞ'}`);
+      note('rule-check', `[ProductReview_Form_17] Phím Esc: popup ${escCloses ? 'ĐÓNG' : 'KHÔNG đóng'} (Excel: "nếu hỗ trợ").`);
       expect.soft(postRequests, 'Nhấn Esc không được gửi đánh giá').toEqual([]);
-      await shot(page, 'Review_Form_17_buoc3a_sau_esc');
+      await shot(page, 'ProductReview_Form_17_buoc3a_sau_esc');
     });
 
     await test.step('Step 3b: Click ngoài vùng popup', async () => {
@@ -4989,10 +4974,10 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await page.waitForTimeout(1000);
       const outsideCloses = !(await isOpen());
       observed.buoc3b_clickNgoai = { popupDongKhiClickNgoai: outsideCloses, hopThoaiGoc: [...dialogs] };
-      console.log(`[Review_Form_17] Click ngoài vùng popup -> popup ${outsideCloses ? 'ĐÓNG' : 'vẫn MỞ'}`);
-      note('rule-check', `[Review_Form_17] Click ngoài vùng popup: popup ${outsideCloses ? 'ĐÓNG' : 'KHÔNG đóng'} (Excel: "nếu hỗ trợ").`);
+      console.log(`[ProductReview_Form_17] Click ngoài vùng popup -> popup ${outsideCloses ? 'ĐÓNG' : 'vẫn MỞ'}`);
+      note('rule-check', `[ProductReview_Form_17] Click ngoài vùng popup: popup ${outsideCloses ? 'ĐÓNG' : 'KHÔNG đóng'} (Excel: "nếu hỗ trợ").`);
       expect.soft(postRequests, 'Click ngoài popup không được gửi đánh giá').toEqual([]);
-      await shot(page, 'Review_Form_17_buoc3b_sau_click_ngoai');
+      await shot(page, 'ProductReview_Form_17_buoc3b_sau_click_ngoai');
     });
 
     // ---------- Expected chung: không lỗi hệ thống, không gửi đánh giá ----------
@@ -5002,14 +4987,14 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     });
 
     // ---------- Đính kèm số liệu ghi nhận ----------
-    await attachText('Review_Form_17_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
-    console.log('[Review_Form_17] Số liệu ghi nhận:', JSON.stringify(observed));
+    await attachText('ProductReview_Form_17_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
+    console.log('[ProductReview_Form_17] Số liệu ghi nhận:', JSON.stringify(observed));
 
     // Không gửi gì lên web: đóng popup nếu còn mở
     if (await isOpen()) await closeReviewModal(page);
   });
 
-  test('Review_Form_18: Kiểm tra thao tác bằng bàn phím trong form', async ({ page }) => {
+  test('ProductReview_Form_18: Kiểm tra thao tác bằng bàn phím trong form', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.setTimeout(240000);
     page.setDefaultTimeout(15000);           // mọi thao tác/chờ không tự đặt timeout đều tối đa 15 giây (tránh treo vô hạn)
@@ -5156,7 +5141,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
         chiTiet: steps,
       };
       observed[label] = result;
-      console.log(`[Review_Form_18] ${label}: thứ tự=${JSON.stringify(sequence)}; không duyệt được=${JSON.stringify(missing)}; không có viền focus=${JSON.stringify(noIndicator)}; thoát khỏi popup=${leftPopup}; quay vòng=${cycled}`);
+      console.log(`[ProductReview_Form_18] ${label}: thứ tự=${JSON.stringify(sequence)}; không duyệt được=${JSON.stringify(missing)}; không có viền focus=${JSON.stringify(noIndicator)}; thoát khỏi popup=${leftPopup}; quay vòng=${cycled}`);
       return result;
     };
 
@@ -5177,20 +5162,20 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     // ============================================================================
     await test.step('Step 1a: Duyệt bằng phím Tab khi form chưa hợp lệ (nút Gửi đang vô hiệu)', async () => {
       const r = await traverse('buoc1a_tab_form_chua_hop_le');
-      await shot(page, 'Review_Form_18_buoc1a_tab');
+      await shot(page, 'ProductReview_Form_18_buoc1a_tab');
 
       expect.soft(r.soPhanTuDuyetDuoc, 'Phải duyệt được ít nhất 1 thành phần của form bằng phím Tab').toBeGreaterThan(0);
       expect.soft(r.thuTuLanDauXuatHien, `Thứ tự focus phải theo đúng thứ tự mong đợi ${JSON.stringify(r.thuTuMongDoi)}, thực tế ${JSON.stringify(r.thuTuLanDauXuatHien)}`).toEqual(r.thuTuMongDoi);
-      if (r.focusThoatKhoiPopup) note('ux-note', '[Review_Form_18] Sau thành phần cuối của popup, phím Tab đưa focus ra ngoài popup (không có focus trap) - Excel không yêu cầu, chỉ ghi nhận.');
+      if (r.focusThoatKhoiPopup) note('ux-note', '[ProductReview_Form_18] Sau thành phần cuối của popup, phím Tab đưa focus ra ngoài popup (không có focus trap) - Excel không yêu cầu, chỉ ghi nhận.');
       expect.soft(r.phanTuKhongCoVienFocus, `Mọi thành phần nhận focus phải có viền/dấu hiệu focus rõ, thiếu ở: ${JSON.stringify(r.phanTuKhongCoVienFocus)}`).toEqual([]);
 
       // Các thành phần không đến được bằng Tab: ghi nhận để đánh giá khả năng sử dụng bằng bàn phím
       const missing = r.thanhPhanKhongDuyetDuocBangTab.filter((k) => k !== 'nut_gui');
       if (r.soPhanTuDuyetDuoc > 0 && missing.length > 0) {
-        note('ux-note', `[Review_Form_18] Không đến được bằng phím Tab: ${JSON.stringify(missing)} -> người dùng chỉ dùng bàn phím không thao tác được các thành phần này.`);
+        note('ux-note', `[ProductReview_Form_18] Không đến được bằng phím Tab: ${JSON.stringify(missing)} -> người dùng chỉ dùng bàn phím không thao tác được các thành phần này.`);
       }
       if (r.thanhPhanKhongDuyetDuocBangTab.includes('nut_gui')) {
-        note('rule-check', '[Review_Form_18] Nút [Gửi đánh giá] không nhận focus khi bị vô hiệu (form chưa hợp lệ) - hành vi bình thường của nút disabled.');
+        note('rule-check', '[ProductReview_Form_18] Nút [Gửi đánh giá] không nhận focus khi bị vô hiệu (form chưa hợp lệ) - hành vi bình thường của nút disabled.');
       }
     });
 
@@ -5215,7 +5200,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
           giaTriSauEnter: key === 'nhan_xet' ? value : undefined,
           nhanXetXuongDong: key === 'nhan_xet' ? value.includes('\n') : undefined,
         };
-        console.log(`[Review_Form_18] Enter ở ô ${key}: ${JSON.stringify(results[key])}`);
+        console.log(`[ProductReview_Form_18] Enter ở ô ${key}: ${JSON.stringify(results[key])}`);
 
         expect.soft(postRequests.length - requestsBefore, `Nhấn Enter ở ô ${key} khi form chưa hợp lệ không được gửi đánh giá`).toBe(0);
         expect.soft(open, `Nhấn Enter ở ô ${key} khi form chưa hợp lệ thì popup phải còn mở`).toBe(true);
@@ -5225,7 +5210,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
         if (key === 'nhan_xet') await textarea.fill(COMMENT);
       }
       observed.buoc2_enterKhiChuaHopLe = results;
-      await shot(page, 'Review_Form_18_buoc2_enter_chua_hop_le');
+      await shot(page, 'ProductReview_Form_18_buoc2_enter_chua_hop_le');
     });
 
     // ============================================================================
@@ -5237,7 +5222,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
       await expect.soft(submit, 'Điều kiện: form hợp lệ thì nút Gửi phải bật').toBeEnabled(SOFT);
 
       const r = await traverse('boSung_tab_form_hop_le');
-      await shot(page, 'Review_Form_18_bo_sung_tab_form_hop_le');
+      await shot(page, 'ProductReview_Form_18_bo_sung_tab_form_hop_le');
       expect.soft(r.thuTuLanDauXuatHien, `Thứ tự focus khi form hợp lệ phải đúng ${JSON.stringify(r.thuTuMongDoi)}, thực tế ${JSON.stringify(r.thuTuLanDauXuatHien)}`).toEqual(r.thuTuMongDoi);
       expect.soft(r.thuTuLanDauXuatHien.includes('nut_gui'), 'Form hợp lệ thì nút [Gửi đánh giá] phải nhận được focus bằng phím Tab').toBe(true);
       const gui = r.chiTiet.find((s) => s.thanhPhan === 'nut_gui');
@@ -5254,8 +5239,8 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
     });
 
     // ---------- Đính kèm số liệu ghi nhận ----------
-    await attachText('Review_Form_18_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
-    console.log('[Review_Form_18] Số liệu ghi nhận (rút gọn):', JSON.stringify({
+    await attachText('ProductReview_Form_18_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
+    console.log('[ProductReview_Form_18] Số liệu ghi nhận (rút gọn):', JSON.stringify({
       tabChuaHopLe: (observed.buoc1a_tab_form_chua_hop_le as any)?.thuTuThucTe,
       tabHopLe: (observed.boSung_tab_form_hop_le as any)?.thuTuThucTe,
       enter: observed.buoc2_enterKhiChuaHopLe,
@@ -5270,7 +5255,7 @@ test.describe("PHẦN 3: FORM ĐÁNH GIÁ SẢN PHẨM (FORM)", () => {
 // PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT - 3 TEST CASES)
 // ==============================================================================
 test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
-  test('Review_Submit_01: Kiểm tra gửi đánh giá khi mất kết nối mạng', async ({ page }) => {
+  test('ProductReview_Submit_01: Kiểm tra gửi đánh giá khi mất kết nối mạng', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     test.setTimeout(240000);
     page.setDefaultTimeout(15000);           // mọi thao tác/chờ không tự đặt timeout đều tối đa 15 giây (tránh treo vô hạn)
@@ -5375,7 +5360,7 @@ test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
         await expect(submit, 'Điền đủ thông tin hợp lệ thì nút [Gửi đánh giá] phải được bật').toBeEnabled({ timeout: 5000 });
         formBefore = await readForm();
         observed.buoc1_formTruocKhiGui = formBefore;
-        await shot(page, 'Review_Submit_01_buoc1_nut_gui_bat');
+        await shot(page, 'ProductReview_Submit_01_buoc1_nut_gui_bat');
       });
 
       // ============================================================================
@@ -5410,17 +5395,17 @@ test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
           popupConMo: open, formSauKhiGui: formAfter, nutGuiBatLai: submitEnabledAfter,
           soLanWebCoGuiRequest: attemptsOffline.length, requestBiChan: attemptsOffline.map((a) => a.url),
         };
-        console.log(`[Review_Submit_01] Click Gửi khi Offline: lỗi=${JSON.stringify(errorMessages)}; thành công=${JSON.stringify(successMessages)}; hộp thoại=${JSON.stringify(dialogs)}; popup còn mở=${open}; web có thử gửi=${attemptsOffline.length} lần`);
-        await shot(page, 'Review_Submit_01_buoc2_sau_khi_gui_offline');
+        console.log(`[ProductReview_Submit_01] Click Gửi khi Offline: lỗi=${JSON.stringify(errorMessages)}; thành công=${JSON.stringify(successMessages)}; hộp thoại=${JSON.stringify(dialogs)}; popup còn mở=${open}; web có thử gửi=${attemptsOffline.length} lần`);
+        await shot(page, 'ProductReview_Submit_01_buoc2_sau_khi_gui_offline');
 
         expect.soft(errorMessages.length > 0 || dialogs.length > 0, 'Mất mạng khi gửi thì phải hiển thị thông báo lỗi').toBe(true);
         expect.soft(successMessages, `Mất mạng thì không được hiện thông báo thành công sai: ${JSON.stringify(successMessages)}`).toEqual([]);
         expect.soft(open, 'Popup phải còn mở sau khi gửi thất bại').toBe(true);
         expect.soft(formAfter, 'Dữ liệu đã nhập phải được giữ nguyên sau khi gửi thất bại').toEqual(formBefore);
         if (errorMessages.length === 0 && dialogs.length === 0) {
-          note('defect-note', '[Review_Submit_01] Gửi đánh giá khi Offline: KHÔNG có thông báo lỗi nào (web im lặng).');
+          note('defect-note', '[ProductReview_Submit_01] Gửi đánh giá khi Offline: KHÔNG có thông báo lỗi nào (web im lặng).');
         }
-        note('rule-check', `[Review_Submit_01] Gửi khi Offline: ${errorMessages.length ? `lỗi hiển thị ${JSON.stringify(errorMessages)}` : 'không có thông báo lỗi'}; popup ${open ? 'còn mở' : 'ĐÃ ĐÓNG'}; dữ liệu form ${JSON.stringify(formAfter) === JSON.stringify(formBefore) ? 'được giữ nguyên' : 'BỊ THAY ĐỔI'}; nút Gửi ${submitEnabledAfter ? 'bật lại' : 'vẫn tắt/đang xoay'}.`);
+        note('rule-check', `[ProductReview_Submit_01] Gửi khi Offline: ${errorMessages.length ? `lỗi hiển thị ${JSON.stringify(errorMessages)}` : 'không có thông báo lỗi'}; popup ${open ? 'còn mở' : 'ĐÃ ĐÓNG'}; dữ liệu form ${JSON.stringify(formAfter) === JSON.stringify(formBefore) ? 'được giữ nguyên' : 'BỊ THAY ĐỔI'}; nút Gửi ${submitEnabledAfter ? 'bật lại' : 'vẫn tắt/đang xoay'}.`);
       });
 
       // ============================================================================
@@ -5433,10 +5418,10 @@ test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
 
         const attemptsOnline = attempts.filter((a) => a.giaiDoan === 'sau_khi_online');
         observed.buoc3_sauKhiOnline = { soLanWebTuGuiLai: attemptsOnline.length, requestBiChan: attemptsOnline.map((a) => a.url) };
-        console.log(`[Review_Submit_01] Sau khi có mạng lại, web tự gửi lại: ${attemptsOnline.length} lần`);
+        console.log(`[ProductReview_Submit_01] Sau khi có mạng lại, web tự gửi lại: ${attemptsOnline.length} lần`);
         expect.soft(attemptsOnline.length, 'Web không được tự gửi lại đánh giá khi có mạng trở lại khi người dùng chưa bấm gửi lại').toBe(0);
         if (attemptsOnline.length > 0) {
-          note('defect-note', `[Review_Submit_01] Web TỰ GỬI LẠI đánh giá khi có mạng trở lại (${attemptsOnline.length} request). Request đã bị test chặn nên KHÔNG tạo đánh giá thật. Đây là điểm cần báo lại.`);
+          note('defect-note', `[ProductReview_Submit_01] Web TỰ GỬI LẠI đánh giá khi có mạng trở lại (${attemptsOnline.length} request). Request đã bị test chặn nên KHÔNG tạo đánh giá thật. Đây là điểm cần báo lại.`);
         }
 
         // Tải lại trang sản phẩm và tìm nhận xét có dấu vết riêng trong khu vực đánh giá
@@ -5445,10 +5430,10 @@ test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
         await page.waitForTimeout(3000);
         const found = await page.getByText(MARKER).count();
         observed.buoc3_timThayDanhGiaMoi = found;
-        console.log(`[Review_Submit_01] Sau khi tải lại, tìm thấy nhận xét có dấu vết "${MARKER}": ${found}`);
+        console.log(`[ProductReview_Submit_01] Sau khi tải lại, tìm thấy nhận xét có dấu vết "${MARKER}": ${found}`);
         expect.soft(found, 'Sau khi tải lại, không được có đánh giá mới nào chứa nội dung đã nhập khi mất mạng').toBe(0);
-        note('rule-check', `[Review_Submit_01] Sau khi có mạng lại: web ${attemptsOnline.length ? 'TỰ GỬI LẠI' : 'không tự gửi lại'}; đánh giá chứa dấu vết ${found ? 'XUẤT HIỆN' : 'không xuất hiện'} trong danh sách (lưu ý: danh sách chỉ hiển thị đánh giá đã duyệt).`);
-        await shot(page, 'Review_Submit_01_buoc3_sau_khi_tai_lai');
+        note('rule-check', `[ProductReview_Submit_01] Sau khi có mạng lại: web ${attemptsOnline.length ? 'TỰ GỬI LẠI' : 'không tự gửi lại'}; đánh giá chứa dấu vết ${found ? 'XUẤT HIỆN' : 'không xuất hiện'} trong danh sách (lưu ý: danh sách chỉ hiển thị đánh giá đã duyệt).`);
+        await shot(page, 'ProductReview_Submit_01_buoc3_sau_khi_tai_lai');
       });
 
       // ---------- Expected chung: không lỗi hệ thống ----------
@@ -5459,8 +5444,8 @@ test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
       // Luôn trả mạng về bình thường và gỡ lớp bảo vệ dù test thành công hay thất bại
       await context.setOffline(false).catch(() => {});
       observed.tatCaLanWebCoGuiRequest = attempts;
-      await attachText('Review_Submit_01_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
-      console.log('[Review_Submit_01] Số liệu ghi nhận:', JSON.stringify(observed));
+      await attachText('ProductReview_Submit_01_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
+      console.log('[ProductReview_Submit_01] Số liệu ghi nhận:', JSON.stringify(observed));
       await page.unroute(/api\.dienmayxanh\.com/i).catch(() => {});
     }
 
@@ -5468,10 +5453,10 @@ test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
     if (await isOpen().catch(() => false)) await closeReviewModal(page);
   });
 
-  test('Review_Submit_02: Kiểm tra gửi đánh giá thành công bằng tài khoản đã mua sản phẩm', async ({ page }) => {
+  test('ProductReview_Submit_02: Kiểm tra gửi đánh giá thành công bằng tài khoản đã mua sản phẩm', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     // TEST NÀY GỬI ĐÁNH GIÁ THẬT lên Production -> chỉ chạy khi chủ động bật biến môi trường REAL_SUBMIT=1
-    // PowerShell: $env:REAL_SUBMIT=1; npx playwright test tests/Review.spec.ts -g "Review_Submit_02"
+    // PowerShell: $env:REAL_SUBMIT=1; npx playwright test tests/ProductReview.spec.ts -g "ProductReview_Submit_02"
     test.skip(process.env.REAL_SUBMIT !== '1', 'Bỏ qua: test này gửi đánh giá THẬT, chỉ chạy khi đặt REAL_SUBMIT=1');
     test.setTimeout(240000);
     page.setDefaultTimeout(15000);           // mọi thao tác/chờ không tự đặt timeout đều tối đa 15 giây (tránh treo vô hạn)
@@ -5550,7 +5535,7 @@ test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
 
       await expect(submit, 'Điền đủ thông tin hợp lệ thì nút [Gửi đánh giá] phải được bật').toBeEnabled({ timeout: 5000 });
       observed.thongTinGui = { sao: STAR_LABEL, nhanXet: COMMENT, hoTen: await nameInput.inputValue(), sdt: await phoneInput.inputValue() };
-      await shot(page, 'Review_Submit_02_buoc1_truoc_khi_gui');
+      await shot(page, 'ProductReview_Submit_02_buoc1_truoc_khi_gui');
     });
 
     // ============================================================================
@@ -5567,7 +5552,7 @@ test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
       const status = resp ? resp.status() : 0;
       const body = resp ? ((await resp.text().catch(() => '')) || '').slice(0, 500) : '';
       observed.phanHoiGuiDanhGia = { status, body };
-      console.log(`[Review_Submit_02] POST /Comment/Product/create -> ${status}; nội dung: ${body}`);
+      console.log(`[ProductReview_Submit_02] POST /Comment/Product/create -> ${status}; nội dung: ${body}`);
       expect.soft(status, `Gửi đánh giá phải trả về thành công (2xx), thực tế: ${status}; ${body}`).toBeGreaterThanOrEqual(200);
       expect.soft(status, `Gửi đánh giá phải trả về thành công (2xx), thực tế: ${status}; ${body}`).toBeLessThan(300);
 
@@ -5577,8 +5562,8 @@ test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
       const thanksText = (((await thanks.innerText().catch(() => '')) || '')).replace(/\u00a0/g, ' ');
       const policyHref = (await thanks.locator('a:has-text("quy định đánh giá")').first().getAttribute('href').catch(() => '')) || '';
       observed.popupCamOn = { noiDung: thanksText, lienKetQuyDinh: policyHref };
-      console.log(`[Review_Submit_02] Popup cảm ơn: ${JSON.stringify(thanksText)}; liên kết quy định: ${policyHref}`);
-      await shot(page, 'Review_Submit_02_buoc2_popup_cam_on');
+      console.log(`[ProductReview_Submit_02] Popup cảm ơn: ${JSON.stringify(thanksText)}; liên kết quy định: ${policyHref}`);
+      await shot(page, 'ProductReview_Submit_02_buoc2_popup_cam_on');
 
       expect.soft(thanksText, 'Popup phải nêu hệ thống sẽ kiểm duyệt đánh giá').toMatch(/kiểm duyệt/i);
       expect.soft(thanksText.toUpperCase(), `Popup phải nêu đúng sản phẩm ${PRODUCT_KEY}`).toContain(PRODUCT_KEY);
@@ -5602,10 +5587,10 @@ test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
       await page.waitForTimeout(3000);
       const shownNow = await page.getByText(COMMENT, { exact: false }).count();
       observed.hienThiNgaySauKhiGui = shownNow;
-      console.log(`[Review_Submit_02] Sau khi tải lại, đánh giá hiển thị ngay: ${shownNow} lần`);
+      console.log(`[ProductReview_Submit_02] Sau khi tải lại, đánh giá hiển thị ngay: ${shownNow} lần`);
       expect.soft(shownNow, 'Đánh giá phải chờ kiểm duyệt (24h), chưa được hiển thị công khai ngay').toBe(0);
-      note('rule-check', `[Review_Submit_02] Sau khi gửi: ${shownNow ? 'đánh giá HIỂN THỊ NGAY (không chờ kiểm duyệt như popup nói)' : 'đánh giá chưa hiển thị (đang chờ kiểm duyệt)'}. Cần kiểm tra lại thủ công sau 24h: đánh giá hiển thị với nhãn "Đã mua tại ĐMX", đúng số sao, nội dung, tên.`);
-      await shot(page, 'Review_Submit_02_buoc3_sau_khi_tai_lai');
+      note('rule-check', `[ProductReview_Submit_02] Sau khi gửi: ${shownNow ? 'đánh giá HIỂN THỊ NGAY (không chờ kiểm duyệt như popup nói)' : 'đánh giá chưa hiển thị (đang chờ kiểm duyệt)'}. Cần kiểm tra lại thủ công sau 24h: đánh giá hiển thị với nhãn "Đã mua tại ĐMX", đúng số sao, nội dung, tên.`);
+      await shot(page, 'ProductReview_Submit_02_buoc3_sau_khi_tai_lai');
     });
 
     // ---------- Expected chung: đúng 1 request tạo đánh giá, không lỗi hệ thống ----------
@@ -5615,14 +5600,14 @@ test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
     });
 
     // ---------- Đính kèm số liệu ghi nhận ----------
-    await attachText('Review_Submit_02_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
-    console.log('[Review_Submit_02] Số liệu ghi nhận:', JSON.stringify(observed));
+    await attachText('ProductReview_Submit_02_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
+    console.log('[ProductReview_Submit_02] Số liệu ghi nhận:', JSON.stringify(observed));
   });
 
-  test('Review_Submit_03: Kiểm tra gửi đánh giá bằng tài khoản chưa mua sản phẩm', async ({ page }) => {
+  test('ProductReview_Submit_03: Kiểm tra gửi đánh giá bằng tài khoản chưa mua sản phẩm', async ({ page }) => {
     test.skip(!HAS_AUTH, 'Bỏ qua: Cần session đăng nhập auth/dmx_storageState.json');
     // TEST NÀY GỬI ĐÁNH GIÁ THẬT lên Production -> chỉ chạy khi chủ động bật biến môi trường REAL_SUBMIT=1
-    // PowerShell: $env:REAL_SUBMIT=1; npx playwright test tests/Review.spec.ts -g "Review_Submit_03"
+    // PowerShell: $env:REAL_SUBMIT=1; npx playwright test tests/ProductReview.spec.ts -g "ProductReview_Submit_03"
     test.skip(process.env.REAL_SUBMIT !== '1', 'Bỏ qua: test này gửi đánh giá THẬT, chỉ chạy khi đặt REAL_SUBMIT=1');
     test.setTimeout(240000);
     page.setDefaultTimeout(15000);
@@ -5688,7 +5673,7 @@ test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
 
       await expect(submit, 'Điền đủ thông tin hợp lệ thì nút [Gửi đánh giá] phải được bật').toBeEnabled({ timeout: 5000 });
       observed.thongTinGui = { sao: STAR_LABEL, nhanXet: COMMENT, hoTen: await nameInput.inputValue(), sdt: await phoneInput.inputValue() };
-      await shot(page, 'Review_Submit_03_buoc1_truoc_khi_gui');
+      await shot(page, 'ProductReview_Submit_03_buoc1_truoc_khi_gui');
     });
 
     // ============================================================================
@@ -5706,10 +5691,10 @@ test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
       const status = resp ? resp.status() : 0;
       const body = resp ? ((await resp.text().catch(() => '')) || '').slice(0, 500) : '';
       observed.phanHoiGuiDanhGia = { status, body };
-      console.log(`[Review_Submit_03] POST /Comment/Product/create -> ${status}; nội dung: ${body}`);
+      console.log(`[ProductReview_Submit_03] POST /Comment/Product/create -> ${status}; nội dung: ${body}`);
       accepted = status >= 200 && status < 300;
       await page.waitForTimeout(1500);
-      await shot(page, 'Review_Submit_03_buoc2_sau_khi_gui');
+      await shot(page, 'ProductReview_Submit_03_buoc2_sau_khi_gui');
 
       const thanks = page.locator('.fixed:has-text("Cảm ơn bạn đã đánh giá sản phẩm")').last();
       const thanksVisible = await thanks.isVisible({ timeout: 15000 }).catch(() => false);
@@ -5717,7 +5702,7 @@ test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
       // Nếu web từ chối: ghi lại thông báo lỗi đang hiển thị trong popup
       const modalText = (await modal.innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 500);
       observed.ketQuaHienThi = { popupCamOn: thanksVisible, noiDung: thanksText, noiDungPopupGui: thanksVisible ? '' : modalText, hopThoai: dialogs };
-      console.log(`[Review_Submit_03] Web ${accepted && thanksVisible ? 'CHẤP NHẬN' : 'KHÔNG chấp nhận'} đánh giá của tài khoản chưa mua; popup cảm ơn=${thanksVisible}; nội dung=${JSON.stringify(thanksText || modalText)}`);
+      console.log(`[ProductReview_Submit_03] Web ${accepted && thanksVisible ? 'CHẤP NHẬN' : 'KHÔNG chấp nhận'} đánh giá của tài khoản chưa mua; popup cảm ơn=${thanksVisible}; nội dung=${JSON.stringify(thanksText || modalText)}`);
 
       // Expected: tài khoản chưa mua vẫn gửi được -> 2xx + popup cảm ơn
       expect.soft(status, `Gửi đánh giá phải trả về thành công (2xx), thực tế: ${status}; ${body}`).toBeGreaterThanOrEqual(200);
@@ -5730,7 +5715,7 @@ test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
         expect.soft(thanksText, 'Popup phải nêu thời gian đăng sau 24h').toMatch(/24\s*h/i);
         await expect.soft(thanks.getByRole('button', { name: 'Đóng' }), 'Popup phải có nút [Đóng]').toBeVisible(SOFT);
       } else {
-        note('defect-note', `[Review_Submit_03] Web KHÔNG hiện popup cảm ơn khi tài khoản chưa mua gửi đánh giá (status ${status}). Nội dung hiển thị: ${modalText}`);
+        note('defect-note', `[ProductReview_Submit_03] Web KHÔNG hiện popup cảm ơn khi tài khoản chưa mua gửi đánh giá (status ${status}). Nội dung hiển thị: ${modalText}`);
       }
     });
 
@@ -5750,10 +5735,10 @@ test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
       await page.waitForTimeout(3000);
       const shownNow = await page.getByText(COMMENT, { exact: false }).count();
       observed.hienThiNgaySauKhiGui = shownNow;
-      console.log(`[Review_Submit_03] Sau khi tải lại, đánh giá hiển thị ngay: ${shownNow} lần`);
+      console.log(`[ProductReview_Submit_03] Sau khi tải lại, đánh giá hiển thị ngay: ${shownNow} lần`);
       if (accepted) expect.soft(shownNow, 'Đánh giá phải chờ kiểm duyệt (24h), chưa được hiển thị công khai ngay').toBe(0);
-      note('rule-check', `[Review_Submit_03] Sau khi gửi: ${shownNow ? 'đánh giá HIỂN THỊ NGAY (không chờ kiểm duyệt)' : 'đánh giá chưa hiển thị (đang chờ kiểm duyệt)'}. Cần kiểm tra lại thủ công sau 24h: đánh giá của tài khoản CHƯA MUA phải KHÔNG có nhãn "Đã mua tại ĐMX", đúng số sao, nội dung, tên.`);
-      await shot(page, 'Review_Submit_03_buoc3_sau_khi_tai_lai');
+      note('rule-check', `[ProductReview_Submit_03] Sau khi gửi: ${shownNow ? 'đánh giá HIỂN THỊ NGAY (không chờ kiểm duyệt)' : 'đánh giá chưa hiển thị (đang chờ kiểm duyệt)'}. Cần kiểm tra lại thủ công sau 24h: đánh giá của tài khoản CHƯA MUA phải KHÔNG có nhãn "Đã mua tại ĐMX", đúng số sao, nội dung, tên.`);
+      await shot(page, 'ProductReview_Submit_03_buoc3_sau_khi_tai_lai');
     });
 
     // ---------- Expected chung ----------
@@ -5762,7 +5747,7 @@ test.describe("PHẦN 4: GỬI ĐÁNH GIÁ VÀ XỬ LÝ BIÊN (SUBMIT)", () => {
       expect.soft(pageErrors, `Trang không được phát sinh lỗi JavaScript: ${pageErrors.join(' | ')}`).toHaveLength(0);
     });
 
-    await attachText('Review_Submit_03_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
-    console.log('[Review_Submit_03] Số liệu ghi nhận:', JSON.stringify(observed));
+    await attachText('ProductReview_Submit_03_so_lieu_ghi_nhan', JSON.stringify(observed, null, 2));
+    console.log('[ProductReview_Submit_03] Số liệu ghi nhận:', JSON.stringify(observed));
   });
 });
