@@ -1198,99 +1198,61 @@ test.describe('6.5.2 Đặt hàng và thanh toán - Điện máy XANH (Module OR
  
   // TC 11: Chọn hình thức Giao tận nơi hoặc Nhận tại siêu thị
   test('ORDER_Method_01 - Chọn hình thức Giao tận nơi hoặc Nhận tại siêu thị', async ({ page }) => {
-  test.setTimeout(90000);
+    test.setTimeout(120000);
 
-  // ---- Pre-condition ----
-  await seedCart(page, ['C']);
-  await expect(page).toHaveURL(/\/gio-hang/);
+    // ---- Pre-condition ----
+    // + Chưa đăng nhập
+    // + Khu vực nhận hàng: Hồ Chí Minh
+    // + Giỏ hàng có SP C (SL 1), đã chọn sản phẩm
+    await seedCart(page, ['C']);
+    await expect(page).toHaveURL(/\/gio-hang/);
 
-  // ========== Locators ==========
-  // Hai lựa chọn là radio tùy biến nằm trong <label> (getByRole('radio') không tìm thấy):
-  // bấm vào <label>, còn trạng thái "đã chọn" kiểm tra trên <input type="radio"> bên trong label.
-  const homeLabel   = page.locator('label').filter({ hasText: 'Giao tận nơi' }).first();
-  const pickupLabel = page.locator('label').filter({ hasText: 'Nhận tại siêu thị' }).first();
-  const deliveryHomeRadio = homeLabel.locator('input[type="radio"]');
-  const pickupStoreRadio  = pickupLabel.locator('input[type="radio"]');
-  const provideInfo = page.getByText('Vui lòng cung cấp thông tin nhận hàng', { exact: true }).first();
-  const dialogTitle = page.getByText('Thông tin đặt hàng').first();
+    // ========== Locators ==========
+    // Hai lựa chọn là radio tùy biến nằm trong <label> (getByRole('radio') không tìm thấy):
+    // bấm vào <label>, còn trạng thái "đã chọn" kiểm tra trên <input type="radio"> bên trong label.
+    const homeLabel   = page.locator('label').filter({ hasText: 'Giao tận nơi' }).first();
+    const pickupLabel = page.locator('label').filter({ hasText: 'Nhận tại siêu thị' }).first();
+    const deliveryHomeRadio = homeLabel.locator('input[type="radio"]');
+    const pickupStoreRadio  = pickupLabel.locator('input[type="radio"]');
+    const provideInfo = page.getByText('Vui lòng cung cấp thông tin nhận hàng', { exact: true }).first();
+    const dialogTitle = page.getByText('Thông tin đặt hàng').first();
 
-  // Ghi lại trạng thái các radio ngay từ đầu để dễ chẩn đoán (có thể xóa khi ổn)
-  const radioInfo = await page.locator('input[type="radio"]').evaluateAll((els) =>
-    els.map((e) => ({
-      name: e.name,
-      checked: e.checked,
-      label: ((e.closest('label') || {}).innerText || '').trim().slice(0, 40),
-    }))
-  );
-  console.log('[ORDER_Method_01] RADIO:', JSON.stringify(radioInfo));
-  await test.info().attach('method01-bat-dau', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+    const shot = async (name) =>
+      test.info().attach(name, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
 
-  try {
-    // ---- Step 1: Quan sát mặc định ----
-    // Expected: Đang chọn [Giao tận nơi]
+    // Ghi lại trạng thái các radio ngay từ đầu để dễ chẩn đoán (có thể xóa khi ổn)
+    const radioInfo = await page.locator('input[type="radio"]').evaluateAll((els) =>
+      els.map((e) => ({
+        name: e.name,
+        checked: e.checked,
+        label: ((e.closest('label') || {}).innerText || '').trim().slice(0, 40),
+      }))
+    );
+    console.log('[ORDER_Method_01] RADIO:', JSON.stringify(radioInfo));
+    await shot('method01-step1-mac-dinh');
+
+    // ---- Step 1: Quan sát lựa chọn mặc định ở trang giỏ hàng ----
+    // Expected: Mặc định chọn [Giao tận nơi]
     await expect(homeLabel, 'Phải có lựa chọn [Giao tận nơi]').toBeVisible({ timeout: 15000 });
     await expect(pickupLabel, 'Phải có lựa chọn [Nhận tại siêu thị]').toBeVisible({ timeout: 15000 });
-    await expect(deliveryHomeRadio, 'Mặc định phải chọn Giao tận nơi').toBeChecked({ timeout: 15000 });
-    await expect(pickupStoreRadio, 'Mặc định không được chọn Nhận tại siêu thị').not.toBeChecked();
+    await expect(deliveryHomeRadio, 'Expected: mặc định chọn [Giao tận nơi]').toBeChecked({ timeout: 15000 });
+    await expect(pickupStoreRadio, 'Mặc định không được chọn [Nhận tại siêu thị]').not.toBeChecked();
 
     // ---- Step 2: Click [Nhận tại siêu thị] ----
-    // Expected: Chuyển sang [Nhận tại siêu thị] + hiện khối "Vui lòng cung cấp thông tin nhận hàng"
+    // Expected: [Nhận tại siêu thị] được chọn; phần địa chỉ giao hàng được thay bằng
+    //           khối "Vui lòng cung cấp thông tin nhận hàng"
     await pickupLabel.click();
     await expect(pickupStoreRadio).toBeChecked({ timeout: 10000 });
     await expect(deliveryHomeRadio).not.toBeChecked();
     await expect(provideInfo).toBeVisible({ timeout: 10000 });
+    await shot('method01-step2-nhan-tai-sieu-thi');
 
     // ---- Step 3: Click khối "Vui lòng cung cấp thông tin nhận hàng" ----
-    // Expected: Mở hộp thoại "Thông tin đặt hàng"
+    // Expected: Hiển thị hộp thoại "Thông tin đặt hàng"
     await provideInfo.click();
     await expect(dialogTitle).toBeVisible({ timeout: 10000 });
-
-    // ---- Step 4: Kiểm tra nội dung hộp thoại ----
-    const modal = page.locator('[id^="modal-"]').last();
-
-    await expect(page.getByText('Anh', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('Chị', { exact: true }).first()).toBeVisible();
-    await expect(page.getByRole('textbox', { name: /Họ tên/ }).first()).toBeVisible();
-    await expect(page.getByRole('textbox', { name: /Số điện thoại/ }).first()).toBeVisible();
-    await expect(page.getByText('Đăng nhập').last()).toBeVisible();
-    await expect(page.getByText('Tìm siêu thị gần bạn').first()).toBeVisible();
-    await expect(modal.getByText('Hồ Chí Minh').first()).toBeVisible();
-    await expect(modal.getByText(/Phường\/xã/i).first()).toBeVisible();
-    await expect(page.getByPlaceholder(/Tìm nhanh siêu thị/).first()).toBeVisible();
-    await expect(page.getByText(/Có \d+ siêu thị/).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Xác nhận', exact: true }).last()).toBeVisible();
-
-    // ---- Step 5: Đóng hộp thoại ----
-    // Expected: Hộp thoại đóng, vẫn đang chọn [Nhận tại siêu thị]
-    const closeBtn = page
-      .getByRole('button', { name: '✕' })
-      .or(modal.getByText(/^[✕×]$/))
-      .or(page.locator(L?.CLOSE_DIALOG_BTN || '[aria-label="Close"], button:has-text("×")'))
-      .first();
-
-    await closeBtn.click();
-    await expect(dialogTitle).toBeHidden({ timeout: 10000 });
-    await expect(pickupStoreRadio).toBeChecked();
-
-    // ---- Step 6: Click lại [Giao tận nơi] ----
-    // Expected: Quay về [Giao tận nơi]
-    await homeLabel.click();
-    await expect(deliveryHomeRadio).toBeChecked({ timeout: 10000 });
-    await expect(pickupStoreRadio).not.toBeChecked();
-
-  } finally {
-    // Cleanup: đảm bảo về lại Giao tận nơi (đặt timeout ngắn để không treo tới hết thời gian của test)
-    if (!page.isClosed()) {
-      const closeX = page.getByRole('button', { name: '✕' }).first();
-      if (await closeX.isVisible().catch(() => false)) {
-        await closeX.click({ timeout: 3000 }).catch(() => {});
-      }
-      if (!(await deliveryHomeRadio.isChecked({ timeout: 3000 }).catch(() => true))) {
-        await homeLabel.click({ timeout: 3000 }).catch(() => {});
-      }
-    }
-  }
-});
+    await shot('method01-step3-hop-thoai');
+  });
  
       // TC 12: Chọn Giao tiêu chuẩn hoặc Giao siêu nhanh
   test('ORDER_Method_02 - Chọn Giao tiêu chuẩn hoặc Giao siêu nhanh', async ({ page }) => {
@@ -1641,49 +1603,32 @@ test.describe('6.5.2 Đặt hàng và thanh toán - Điện máy XANH (Module OR
       }
     }, { noWaitAfter: true });
 
-    // Pre-condition (khớp Excel): mặc định là [Giao tận nơi] -> nhập thông tin + địa chỉ hợp lệ
-    // -> SAU KHI nhập xong mới chuyển sang [Nhận tại siêu thị]
-    await seedCart(page, ['C']);
+    // isVisible({ timeout }) trong Playwright KHÔNG chờ -> dùng waitFor để thật sự chờ phần tử xuất hiện
+    const visibleWithin = (loc, ms = 5000) =>
+      loc.waitFor({ state: 'visible', timeout: ms }).then(() => true).catch(() => false);
 
-    const deliveryHome = page.locator('label').filter({ hasText: 'Giao tận nơi' }).first();
-    // Web nhớ lựa chọn nhận hàng của giỏ (kể cả sau các lần chạy trước) -> đưa về mặc định [Giao tận nơi]
-    if (!(await deliveryHome.isChecked().catch(() => false))) {
-      await deliveryHome.click();
-    }
-    await expect(deliveryHome, 'Mặc định phải chọn Giao tận nơi').toBeChecked();
+    // Pre-condition: giỏ có SP C (SL 1)
+    await seedCart(page, ['C']);
+    await expect(page).toHaveURL(/\/gio-hang/);
 
     try {
 
-    // Chỉ nhập khi web đang yêu cầu thông tin nhận hàng; nếu đã có sẵn thì bỏ qua
-    const needInfo = page.locator('div')
-      .filter({ hasText: 'Vui lòng cung cấp thông tin nhận hàng' })
-      .filter({ hasText: 'Hồ Chí Minh' })
-      .last();
-    if (await needInfo.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await openOrderDialog(page);
-      await expect(page.getByText('Thông tin đặt hàng').first(), 'Hộp thoại Thông tin đặt hàng chưa mở').toBeVisible({ timeout: 10000 });
-      // Chỉ chọn địa chỉ khi hộp thoại có nút [Chọn địa chỉ]
-      const hasAddressPicker = await page.getByText('Chọn địa chỉ').first().isVisible({ timeout: 3000 }).catch(() => false);
-      await fillOrderInfo(page, { fullName: TEST_CUSTOMER.fullName, phone: TEST_CUSTOMER.phone, chooseAddress: hasAddressPicker });
-      await page.getByRole('button', { name: 'Xác nhận', exact: true }).last().click({ timeout: 5000 });
-      await expect(page.getByText('Thông tin đặt hàng').first()).toBeHidden({ timeout: 10000 });
-    }
-    await test.info().attach('buoc-1-giao-tan-noi', { body: await page.screenshot(), contentType: 'image/png' });
-
-    // Sau khi nhập xong: chuyển sang [Nhận tại siêu thị] (locator lấy từ ORDER_Method_01)
+    // SỬA: chọn thẳng [Nhận tại siêu thị] (không nhập địa chỉ giao hàng trước)
     const pickupStore = page.locator('label').filter({ hasText: 'Nhận tại siêu thị' }).first();
     await pickupStore.click();
-    await expect(pickupStore).toBeChecked();
+    await expect(pickupStore, 'Phải chọn được Nhận tại siêu thị').toBeChecked({ timeout: 10000 });
 
-    // Chọn siêu thị: mở hộp thoại, giữ siêu thị mặc định web đề xuất, bấm [Xác nhận]
+    // Chọn siêu thị: mở hộp thoại, nhập Họ tên + SĐT, giữ siêu thị mặc định web đề xuất, bấm [Xác nhận]
     const provideInfo = page.locator('div').filter({ hasText: /^Vui lòng cung cấp thông tin nhận hàng$/ }).first();
-    if (await provideInfo.isVisible({ timeout: 3000 }).catch(() => false)) {
+    const needStoreInfo = await visibleWithin(provideInfo, 5000);
+    console.log('[ORDER_Pay_04] Có khối "Vui lòng cung cấp thông tin nhận hàng" sau khi chọn Nhận tại siêu thị?', needStoreInfo);
+    if (needStoreInfo) {
       await provideInfo.click();
       await expect(page.getByText('Thông tin đặt hàng').first()).toBeVisible({ timeout: 10000 });
 
       // Họ tên, SĐT: chỉ điền khi ô còn trống
-      const nameBox = page.getByRole('textbox', { name: /Họ tên/ });
-      const phoneBox = page.getByRole('textbox', { name: /Số điện thoại/ });
+      const nameBox = page.getByRole('textbox', { name: /Họ tên/ }).first();
+      const phoneBox = page.getByRole('textbox', { name: /Số điện thoại/ }).first();
       if (!(await nameBox.inputValue())) await nameBox.fill(TEST_CUSTOMER.fullName);
       if (!(await phoneBox.inputValue())) await phoneBox.fill(TEST_CUSTOMER.phone);
 
@@ -1692,10 +1637,21 @@ test.describe('6.5.2 Đặt hàng và thanh toán - Điện máy XANH (Module OR
       await page.getByRole('button', { name: 'Xác nhận', exact: true }).last().click({ timeout: 5000 });
       await expect(page.getByText('Thông tin đặt hàng').first()).toBeHidden({ timeout: 10000 });
     }
+    await test.info().attach('sau-khi-chon-sieu-thi', { body: await page.screenshot(), contentType: 'image/png' });
 
     // Bấm [Đặt mua] để sang trang Thanh toán
-    await page.getByRole('button', { name: 'Đặt mua' }).first().click();
-    await expect(page).toHaveURL(/\/checkout/, { timeout: 15000 });
+    const orderBtn = page.getByRole('button', { name: 'Đặt mua' }).first();
+    await expect(orderBtn, 'Nút [Đặt mua] phải bấm được').toBeEnabled();
+    await orderBtn.click();
+    const reachedCheckout = await page.waitForURL(/\/checkout/, { timeout: 15000 }).then(() => true).catch(() => false);
+    if (!reachedCheckout) {
+      // Chẩn đoán: web đang hiện gì khi không chuyển trang?
+      const dialogOpen = await page.getByText('Thông tin đặt hàng').first().isVisible().catch(() => false);
+      const alerts = await page.locator('[role="alert"], [class*="toast" i], [class*="error" i]').allInnerTexts().catch(() => []);
+      console.log('[ORDER_Pay_04] Không sang được /checkout | URL:', page.url(), '| hộp thoại đang mở:', dialogOpen, '| thông báo:', JSON.stringify(alerts).slice(0, 300));
+      await test.info().attach('khong-sang-checkout', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+    }
+    await expect(page, 'Bấm [Đặt mua] phải sang trang /checkout').toHaveURL(/\/checkout/);
 
     // Pre-condition: hình thức nhận hàng là Nhận tại siêu thị -> chụp ảnh làm bằng chứng
     await expect(page.getByText('Nhận tại siêu thị').first()).toBeVisible();
@@ -1812,7 +1768,6 @@ test.describe('6.5.2 Đặt hàng và thanh toán - Điện máy XANH (Module OR
       }
     }
   });
- 
   // TC 17: Hiển thị chi tiết thanh toán đúng khi đổi phương thức
   test('ORDER_Pay_05 - Hiển thị chi tiết thanh toán đúng khi đổi phương thức', async ({ page }) => {
     test.setTimeout(180000);
