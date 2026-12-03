@@ -1,5 +1,5 @@
 // Module : Chinh sach huong dan lien he (6.7.3)
-// ID     : Policy_Footer_01, Policy_Footer_02, Policy_Page_01, Policy_Page_02, Policy_Page_03, Policy_Page_04, Policy_Page_05, Policy_Page_06, Policy_Warranty_01, Policy_Warranty_02, Policy_Warranty_03, Policy_Warranty_04, Policy_Warranty_05, Policy_Warranty_06, Policy_Warranty_07, Policy_Warranty_08, Policy_Warranty_09, Policy_Warranty_11, Policy_Warranty_12, Policy_Warranty_13, Policy_Warranty_14, Policy_Contact_01, Policy_Form_01, Policy_Form_02, Policy_Coop_01, Policy_Coop_02
+// ID     : Policy_Footer_01, Policy_Footer_02, Policy_Page_01, Policy_Page_02, Policy_Page_03, Policy_Page_04, Policy_Page_05, Policy_Page_06, Policy_Warranty_01, Policy_Warranty_02, Policy_Warranty_03, Policy_Warranty_04, Policy_Warranty_05, Policy_Warranty_06, Policy_Warranty_07, Policy_Warranty_08, Policy_Warranty_09, Policy_Warranty_10, Policy_Warranty_11, Policy_Warranty_12, Policy_Warranty_13, Policy_Contact_01, Policy_Form_01, Policy_Form_02, Policy_Coop_01, Policy_Coop_02
 // Tester : Cao Thị Kim Ngân - 23130204
 // ASM7 - Automation Script: "Chính sách, hướng dẫn và liên hệ góp ý" (6.7.3) - https://www.dienmayxanh.com
 // Sinh viên : Cao Thị Kim Ngân - 23130204 - Nhóm 11
@@ -2370,8 +2370,8 @@ test.describe('6.7.3 - Chính sách, hướng dẫn và liên hệ góp ý', () 
     note(failures.length ? `Lỗi (${failures.length}): ${failures.join(' || ')}` : `SĐT ${masked}, tự nhập OTP sai 111111 và nhấn Enter: hệ thống từ chối mã, không hiện thông tin bảo hành, không lỗi hệ thống, vẫn ở trang bảo hành`);
   });
 
-  // Policy_Warranty_11 - Ô tra cứu theo SĐT: nhập SĐT sai định dạng / văn bản -> báo không hợp lệ, không tra cứu, không gửi mã xác thực, không lỗi hệ thống
-  test('Policy_Warranty_11 - Kiểm tra nhập số điện thoại không hợp lệ hoặc văn bản vào ô tra cứu', async ({ page }) => {
+  // Policy_Warranty_10 - Ô tra cứu theo SĐT: nhập SĐT sai định dạng / văn bản -> báo không hợp lệ, không tra cứu, không gửi mã xác thực, không lỗi hệ thống
+  test('Policy_Warranty_10 - Kiểm tra nhập số điện thoại không hợp lệ hoặc văn bản vào ô tra cứu', async ({ page }) => {
     test.setTimeout(300_000);
     const failures = [];
     const check = (ok, msg) => { if (!ok) failures.push(msg); expect.soft(ok, msg).toBeTruthy(); };
@@ -2423,7 +2423,7 @@ test.describe('6.7.3 - Chính sách, hướng dẫn và liên hệ góp ý', () 
         page.on('request', onReq);
         const how = await pressLookup(page, input, lookupBtn, before);
         page.off('request', onReq);
-        await page.screenshot({ path: `test-results/Policy_Warranty_11_${idx + 1}_ngay_sau_khi_bam.png` }); // chụp ngay, chưa đóng popup nào
+        await page.screenshot({ path: `test-results/Policy_Warranty_10_${idx + 1}_ngay_sau_khi_bam.png` }); // chụp ngay, chưa đóng popup nào
 
         const added = await addedSince(page, before);
         const body = await page.locator('body').innerText().catch(() => '');
@@ -2443,15 +2443,15 @@ test.describe('6.7.3 - Chính sách, hướng dẫn và liên hệ góp ý', () 
         check(!LOOKUP_RE.systemErr.test(body.slice(0, 3000)), `[${inp.label}] Trang hiện chữ báo lỗi hệ thống/404`);
         check(/\/bao-hanh/i.test(page.url()), `[${inp.label}] Trang rời khỏi trang bảo hành: ${page.url()}`);
         check(await input.isEnabled().catch(() => false), `[${inp.label}] Ô nhập bị khóa/treo sau khi bấm Kiểm tra`);
-        await page.screenshot({ path: `test-results/Policy_Warranty_11_${idx + 1}.png` });
+        await page.screenshot({ path: `test-results/Policy_Warranty_10_${idx + 1}.png` });
       });
     }
 
     note(failures.length ? `Lỗi (${failures.length}): ${failures.join(' || ')}` : `Nhập 4 giá trị không hợp lệ: không tra cứu, không gửi mã xác thực, không lỗi hệ thống (${summary.join('; ')})`);
   });
 
-  // Policy_Warranty_12 - Nhập "777" rồi xóa hết ký tự, ô nhập trống rồi bấm "Kiểm tra" -> trên web thật KHÔNG có phản ứng nào (không popup, không gửi mã, không thông tin)
-  test('Policy_Warranty_12 - Kiểm tra bấm tra cứu khi để trống ô nhập', async ({ page }) => {
+  // Policy_Warranty_11 - Nhập "777" rồi xóa hết ký tự, ô nhập trống rồi bấm "Kiểm tra" -> trên web thật KHÔNG có phản ứng nào (không popup, không gửi mã, không thông tin)
+  test('Policy_Warranty_11 - Kiểm tra bấm tra cứu khi để trống ô nhập', async ({ page }) => {
     test.setTimeout(180_000);
     const failures = [];
     const check = (ok, msg) => { if (!ok) failures.push(msg); expect.soft(ok, msg).toBeTruthy(); };
@@ -2502,7 +2502,7 @@ test.describe('6.7.3 - Chính sách, hướng dẫn và liên hệ góp ý', () 
       if ((await addedSince(page, before)).trim()) break;
     }
     page.off('request', onReq);
-    await page.screenshot({ path: 'test-results/Policy_Warranty_12_ngay_sau_khi_bam.png' }); // chụp ngay, chưa đóng popup nào
+    await page.screenshot({ path: 'test-results/Policy_Warranty_11_ngay_sau_khi_bam.png' }); // chụp ngay, chưa đóng popup nào
 
     const added = await addedSince(page, before);
     const body = await page.locator('body').innerText().catch(() => '');
@@ -2523,8 +2523,8 @@ test.describe('6.7.3 - Chính sách, hướng dẫn và liên hệ góp ý', () 
     note(failures.length ? `Lỗi (${failures.length}): ${failures.join(' || ')}` : 'Nhập "777" rồi xóa hết, bấm Kiểm tra: không có phản ứng nào (không popup, không gửi mã, không thông tin bảo hành), không lỗi hệ thống, ô nhập vẫn dùng được');
   });
 
-  // Policy_Warranty_13 - Tra cứu theo mã IMEI hợp lệ (15 số) -> mã được chấp nhận; hiện thông tin bảo hành hoặc thông báo không tìm thấy, không báo lỗi định dạng
-  test('Policy_Warranty_13 - Kiểm tra tra cứu theo mã IMEI hợp lệ (351942834952242)', async ({ page }) => {
+  // Policy_Warranty_12 - Tra cứu theo mã IMEI hợp lệ (15 số) -> mã được chấp nhận; hiện thông tin bảo hành hoặc thông báo không tìm thấy, không báo lỗi định dạng
+  test('Policy_Warranty_12 - Kiểm tra tra cứu theo mã IMEI hợp lệ (351942834952242)', async ({ page }) => {
     test.setTimeout(300_000); // phòng khi trang yêu cầu xác thực mã
     const failures = [];
     const check = (ok, msg) => { if (!ok) failures.push(msg); expect.soft(ok, msg).toBeTruthy(); };
@@ -2554,7 +2554,7 @@ test.describe('6.7.3 - Chính sách, hướng dẫn và liên hệ góp ý', () 
     await input.pressSequentially(IMEI, { delay: 100 });
     const actual = await input.inputValue().catch(() => '');
     note(`Giá trị trong ô sau khi gõ: "${actual}" (${actual.length}/${IMEI.length} số)`);
-    await page.screenshot({ path: 'test-results/Policy_Warranty_13_sau_khi_go.png' });
+    await page.screenshot({ path: 'test-results/Policy_Warranty_12_sau_khi_go.png' });
     check(actual === IMEI, `Ô tra cứu IMEI không giữ đủ 15 số: gõ "${IMEI}" nhưng chỉ còn "${actual}" (${actual.length} số, maxlength=${maxLen})`);
     if (actual !== IMEI) { note(`Lỗi (${failures.length}): ${failures.join(' || ')}`); return; } // ô nhập đã cắt mã, không bấm tra cứu với mã sai
 
@@ -2570,7 +2570,7 @@ test.describe('6.7.3 - Chính sách, hướng dẫn và liên hệ góp ý', () 
     // Nếu trang chưa có kết quả mà đang hỏi mã xác thực -> tester tự nhập mã trên trình duyệt đang mở
     if (!LOOKUP_RE.info.test(added) && !LOOKUP_RE.notFound.test(added) && LOOKUP_RE.otp.test(added)) {
       note('Trang yêu cầu mã xác thực khi tra cứu IMEI');
-      await waitForManualOtpResult(page, before, 'Policy_Warranty_13');
+      await waitForManualOtpResult(page, before, 'Policy_Warranty_12');
       added = await addedSince(page, before);
     } else {
       await page.waitForTimeout(2000);
@@ -2589,12 +2589,12 @@ test.describe('6.7.3 - Chính sách, hướng dẫn và liên hệ góp ý', () 
     check(!LOOKUP_RE.systemErr.test(body.slice(0, 3000)), 'Trang hiện chữ báo lỗi hệ thống/404 sau khi tra cứu');
     check(/\/bao-hanh/i.test(page.url()), `Tra cứu làm rời trang bảo hành: ${page.url()}`);
 
-    await page.screenshot({ path: 'test-results/Policy_Warranty_13.png' });
+    await page.screenshot({ path: 'test-results/Policy_Warranty_12.png' });
     note(failures.length ? `Lỗi (${failures.length}): ${failures.join(' || ')}` : `Tra cứu IMEI hợp lệ: được chấp nhận, ${gotInfo ? 'hiển thị thông tin bảo hành' : 'báo không tìm thấy dữ liệu'}, không lỗi hệ thống`);
   });
 
-  // Policy_Warranty_14 - Tra cứu theo mã IMEI không tồn tại: "3519428349522422" và "abc" -> hiển thị thông báo không tìm thấy thông tin bảo hành
-  test('Policy_Warranty_14 - Kiểm tra tra cứu theo mã IMEI không tồn tại (3519428349522422 và abc)', async ({ page }) => {
+  // Policy_Warranty_13 - Tra cứu theo mã IMEI không tồn tại: "3519428349522422" và "abc" -> hiển thị thông báo không tìm thấy thông tin bảo hành
+  test('Policy_Warranty_13 - Kiểm tra tra cứu theo mã IMEI không tồn tại (3519428349522422 và abc)', async ({ page }) => {
     test.setTimeout(240_000);
     const failures = [];
     const check = (ok, msg) => { if (!ok) failures.push(msg); expect.soft(ok, msg).toBeTruthy(); };
@@ -2645,7 +2645,7 @@ test.describe('6.7.3 - Chính sách, hướng dẫn và liên hệ góp ý', () 
 
         // Expected: hiển thị thông báo không tìm thấy thông tin bảo hành
         check(LOOKUP_RE.notFound.test(added), `[${value}] Không thấy thông báo không tìm thấy thông tin bảo hành (nội dung mới: ${msg ? msg.slice(0, 150) : 'không có'})`);
-        await page.screenshot({ path: `test-results/Policy_Warranty_14_${idx + 1}.png` });
+        await page.screenshot({ path: `test-results/Policy_Warranty_13_${idx + 1}.png` });
       });
     }
 
