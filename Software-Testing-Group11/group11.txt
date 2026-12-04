@@ -1,0 +1,8 @@
+1. GitHub Repository URL - https://github.com/HuongLan23130168/Software_Testing.git
+2. Test Cases URL: https - https://docs.google.com/spreadsheets/d/1ss3V-85dvHYVIsAdvzg4gvpIVe5Y30a1Zmsv6_2zDws/edit?usp=sharing
+3. Task Assignment & Progress URL - https://docs.google.com/spreadsheets/d/1CABSVEVzpIQkDRZKBFAfqkS__h4SWsnfSln2mtIf6gM/edit?usp=sharing
+4. Defect List URL - https://docs.google.com/spreadsheets/d/1-Bxv5Mgphys0J4dLLItnm_leb48uGNYR/edit?usp=sharing&ouid=112237763859041610423&rtpof=true&sd=true
+5. Final Presentation URL - https://canva.link/ktsbi9fp8wx9ocu
+6. Test Report & Evidence URL - https://drive.google.com/drive/folders/1Dp2oGOVxk25xPVmBG4L5fAnkcItfQwCD?usp=sharing
+7. Website URL được lựa chọn để kiểm thử - https://www.dienmayxanh.com/
+8. Danh sách thành viên và GitHub Username - https://docs.google.com/spreadsheets/d/1Nz1KZ1vcKXqodwcg9JS5HZedzOHMX4iDVwBsv5cJyAA/edit?usp=sharing
