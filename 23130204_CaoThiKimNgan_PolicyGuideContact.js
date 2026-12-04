@@ -29,6 +29,7 @@ test.use({
     executablePath: process.env.BROWSER_PATH || undefined, // đường dẫn Cốc Cốc nếu cần
   },
   trace: 'retain-on-failure',
+  screenshot: 'only-on-failure',
 });
 
 test.setTimeout(120_000);
@@ -373,13 +374,27 @@ function screenDiffRatio(fileA, fileB) {
 
 // Chụp màn hình nền (hộp thoại đang đóng), bấm số, chụp lại và kiểm tra hộp thoại "Open Pick an app?" đã hiện. Trả về đường dẫn ảnh nền
 async function clickAndExpectDialog(page, column, line, tag, check, knownBase = null) {
-  const base = knownBase || `test-results/${tag}_base.png`;
   const shot = `test-results/${tag}_dialog.png`;
-  if (!knownBase) await screenShot(base); // đã có ảnh nền (ảnh sau khi đóng hộp thoại lần trước) thì khỏi chụp lại
-  await clickSupportNumber(page, column, line);
-  await screenShot(shot);
-  const r = await screenDiffRatio(base, shot);
-  note(`[${tag}] bấm "${line.label}": mức thay đổi màn hình ${r} (>= ${DIALOG_ON} là hộp thoại đã hiện)`);
+  let base = knownBase || `test-results/${tag}_base.png`;
+  let r = -1;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    // Lần đầu: chụp ảnh nền nếu chưa có. Các lần thử lại: đóng cửa sổ còn sót, chờ rồi chụp lại ảnh nền mới.
+    if (!knownBase || attempt > 1) {
+      if (attempt > 1) {
+        await sendKeys(page, '{ESC}');
+        await page.bringToFront();
+        await page.waitForTimeout(1500);
+      }
+      base = `test-results/${tag}_base.png`;
+      await screenShot(base);
+    }
+    await clickSupportNumber(page, column, line);
+    await page.waitForTimeout(600);
+    await screenShot(shot);
+    r = await screenDiffRatio(base, shot);
+    note(`[${tag}] bấm "${line.label}" (lần ${attempt}): mức thay đổi màn hình ${r} (>= ${DIALOG_ON} là hộp thoại đã hiện)`);
+    if (r >= DIALOG_ON) break;
+  }
   check(r >= DIALOG_ON, `[${tag}] Không thấy hộp thoại "Open Pick an app?" sau khi bấm số "${line.label}" (mức thay đổi ${r})`);
   return base;
 }
@@ -418,8 +433,10 @@ async function runDialogRounds(page, column, urlBefore, rounds, prefix, failures
           await page.waitForTimeout(2500); // chờ Windows mở ứng dụng/cửa sổ chọn ứng dụng
           await screenShot(`test-results/${tag}_after_open.png`); // kết quả thực tế: xem ảnh này
           await sendKeys(page, '{ESC}'); // đóng cửa sổ vừa mở (nếu có)
+          await page.waitForTimeout(1500);
+          await sendKeys(page, '{ESC}'); // ESC lần 2 phòng cửa sổ chưa đóng hết
           await page.bringToFront();
-          await page.waitForTimeout(500);
+          await page.waitForTimeout(1500);
           lastBase = null; // cửa sổ ngoài có thể làm đổi màn hình -> chụp ảnh nền mới ở lần bấm sau
         }
         await expectStillOnPage(page, urlBefore, failures, check);
@@ -545,6 +562,7 @@ async function fillFeedbackForm(target, data) {
   const fields = await describeFormFields(target);
   const pick = (name, re) => fields.find((f) => f.name === name) || fields.find((f) => re.test(f.text));
   const map = {
+    title: pick('title', /tiêu\s*đề|title|subject/i),
     username: pick('username', /họ\s*tên|họ\s*và\s*tên|tên|name/i),
     phone: pick('phone', /điện\s*thoại|sđt|phone/i),
     email: pick('email', /e-?mail/i),
@@ -2865,13 +2883,13 @@ test.describe('6.7.3 - Chính sách, hướng dẫn và liên hệ góp ý', () 
     const failures = [];
     const check = (ok, msg) => { if (!ok) failures.push(msg); expect.soft(ok, msg).toBeTruthy(); };
     const PHONE = /^0\d{9}$/.test((process.env.WARRANTY_PHONE || '').trim()) ? process.env.WARRANTY_PHONE.trim() : '0985098199'; // SĐT của tester
-    const DATA = { username: 'Test', phone: PHONE, email: 'test@gmail.com', content: 'Test góp ý' };
+    const DATA = { title: 'Góp ý', username: 'Test', phone: PHONE, email: 'test@gmail.com', content: 'Test góp ý' };
 
     const { target } = await gotoFeedbackPage(page); // Step 1 + 2
     await expect(target, 'Phải vào trang góp ý (/lien-he)').toHaveURL(/lien-he/i);
     const formPath = new URL(target.url()).pathname.replace(/\/$/, '');
 
-    // Step 3: nhập đầy đủ các trường
+    // Step 3: nhập đầy đủ các trường (có cả ô Tiêu đề)
     const map = await fillFeedbackForm(target, DATA);
     note(`Đã nhập: ${Object.keys(map).map((k) => (map[k] ? map[k].display : `${k}: không thấy ô`)).join(' | ')}`);
 
