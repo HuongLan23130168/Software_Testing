@@ -19,6 +19,7 @@ test.use({
   timezoneId: 'Asia/Ho_Chi_Minh',
   launchOptions: { slowMo: SLOW_MO, executablePath: process.env.BROWSER_PATH || undefined },
   trace: 'retain-on-failure',
+  screenshot: 'only-on-failure',
 });
 test.setTimeout(180_000);
 test.describe.configure({ mode: 'default' });

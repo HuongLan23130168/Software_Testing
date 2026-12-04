@@ -23,6 +23,7 @@ test.use({
     executablePath: process.env.BROWSER_PATH || undefined,
   },
   trace: 'retain-on-failure',
+  screenshot: 'only-on-failure',          // tự chụp màn hình khi test Failed
 });
 
 test.setTimeout(120_000);
